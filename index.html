@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客户跟进管理</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;background:#f3f5f9;color:#1f2937;font-size:14px;line-height:1.5}
+button{font-family:inherit}
+/* 顶栏 */
+.topbar{display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;background:#1e3a8a;color:#fff;position:sticky;top:0;z-index:60;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.brand{font-size:17px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.pagenav{display:flex;gap:4px;margin-left:8px}
+.pagenav a{color:#c7d2fe;text-decoration:none;padding:7px 18px;border-radius:6px;font-size:15px}
+.pagenav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.pagenav a.active{background:#fff;color:#1e3a8a;font-weight:600}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+/* 按钮 */
+.btn{border:1px solid #cbd5e1;background:#fff;color:#1f2937;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn:hover{background:#f1f5f9}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.btn.primary:hover{background:#1d4ed8}
+.btn.green{background:#16a34a;border-color:#16a34a;color:#fff}
+.btn.green:hover{background:#15803d}
+.btn.danger{background:#fff;border-color:#fca5a5;color:#dc2626}
+.btn.danger:hover{background:#fef2f2}
+.btn.ghost{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.38);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.24)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.top-actions .btn.ghost{position:relative;display:inline-flex;align-items:center;gap:6px}
+.badge-num{display:inline-flex;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ef4444;color:#fff;font-size:12px;align-items:center;justify-content:center;font-weight:700}
+.badge-num.zero{display:none}
+/* 页面 */
+main{padding:18px 20px 40px;max-width:1600px;margin:0 auto}
+.page{display:none}
+.page.active{display:block}
+.hint{color:#94a3b8;font-size:12px}
+.muted{color:#94a3b8}
+/* 统计卡 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:#fff;border-radius:10px;padding:14px 18px;box-shadow:0 1px 3px rgba(15,23,42,.07);border-left:5px solid #cbd5e1}
+.stat:nth-child(1){border-left-color:#64748b}
+.stat:nth-child(2){border-left-color:#2563eb}
+.stat:nth-child(3){border-left-color:#16a34a}
+.stat:nth-child(4){border-left-color:#d97706}
+.stat .num{font-size:28px;font-weight:700;line-height:1.2}
+.stat .lbl{color:#64748b;font-size:13px;margin-top:2px}
+/* 日历 */
+.panel{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,.07);margin-top:16px;padding:14px 16px}
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cal-title{font-size:18px;font-weight:700;min-width:130px;text-align:center}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #d5dbe5;border-left:1px solid #d5dbe5;background:#eef2f8}
+.cal-dow div{padding:8px 0;text-align:center;font-weight:600;color:#475569;font-size:13px;border-right:1px solid #d5dbe5;border-bottom:1px solid #d5dbe5}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid #d5dbe5}
+.cal-cell{min-height:98px;border-right:1px solid #d5dbe5;border-bottom:1px solid #d5dbe5;padding:5px 6px;cursor:pointer;background:#fff;overflow:hidden}
+.cal-cell:hover{background:#f8fafc}
+.cal-cell.other{background:#f8fafc}
+.cal-cell.other .cal-daynum{color:#cbd5e1}
+.cal-cell.today{background:#eff6ff;box-shadow:inset 0 0 0 2px #2563eb}
+.cal-daynum{font-size:13px;font-weight:600;color:#334155;margin-bottom:3px}
+.cal-cell.today .cal-daynum{color:#1d4ed8}
+.sch{font-size:12px;background:#dbeafe;color:#1e40af;border-radius:4px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch.more{background:#e2e8f0;color:#475569}
+.cal-follow{font-size:11px;color:#b45309;background:#fef3c7;border-radius:4px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 工具栏 */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(15,23,42,.07);margin-bottom:14px}
+.toolbar input[type=text],.toolbar input:not([type]){width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #cbd5e1;background:#fff;border-radius:16px;padding:5px 14px;font-size:13px;cursor:pointer;color:#334155}
+.chip:hover{background:#f1f5f9}
+.chip.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:13px;cursor:pointer;color:#334155}
+.seg button+button{border-left:1px solid #cbd5e1}
+.seg button.active{background:#1e3a8a;color:#fff}
+select,input[type=date],input[type=datetime-local],input[type=text],input:not([type]),textarea{font-family:inherit;font-size:13px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#1f2937;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.toolbar select{width:auto}
+/* 表格 */
+.tablewrap{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,.07);overflow:auto;border:1px solid #cfd6e0}
+table.tgrid{border-collapse:collapse;width:100%;min-width:1520px;font-size:13px}
+table.tgrid th,table.tgrid td{border:1px solid #b9c3d1;padding:8px 10px;text-align:left;vertical-align:top}
+table.tgrid th{background:#e8eef7;color:#1e293b;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:2}
+table.tgrid tbody tr{cursor:pointer}
+table.tgrid tbody td{background:#fff}
+table.tgrid tbody tr:hover td{background:#f1f5fb}
+table.tgrid tbody tr.won td{background:#e9fbf0}
+table.tgrid tbody tr.won td.c-name{box-shadow:inset 4px 0 0 #16a34a;color:#166534}
+table.tgrid tbody tr.won:hover td{background:#dcf7e6}
+table.tgrid td.c-name{font-weight:600;min-width:150px}
+table.tgrid td.c-latest{min-width:190px;max-width:300px;white-space:normal;word-break:break-word}
+table.tgrid td.c-prod{min-width:120px;max-width:220px}
+table.tgrid td.c-follow{white-space:nowrap}
+table.tgrid td.c-act{white-space:nowrap}
+table.tgrid.mini{min-width:0}
+table.tgrid.mini th:not(.c-name):not(.c-latest),
+table.tgrid.mini td:not(.c-name):not(.c-latest){display:none}
+table.tgrid.mini td.c-name{width:34%;font-size:14px}
+table.tgrid.mini td.c-latest{max-width:none;font-size:14px}
+.won-amt{color:#15803d;font-weight:700}
+.cname{font-size:14px}
+.sub{font-size:12px;color:#64748b;margin-top:2px}
+/* 徽标 */
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;white-space:nowrap;line-height:1.6}
+.badge.won{background:#dcfce7;color:#166534}
+.badge.active{background:#dbeafe;color:#1e40af}
+.badge.due{background:#fef3c7;color:#92400e}
+.badge.over{background:#fee2e2;color:#b91c1c}
+.badge.off{background:#f1f5f9;color:#64748b}
+/* 卡片 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #dbe2ec;border-left:5px solid #2563eb;border-radius:10px;padding:12px 14px;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.card:hover{box-shadow:0 4px 12px rgba(15,23,42,.12)}
+.card.won{background:#e9fbf0;border-color:#86efac;border-left-color:#16a34a}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.card-name{font-size:16px;font-weight:700;color:#0f172a}
+.card.won .card-name{color:#166534}
+.card-row{display:flex;gap:8px;font-size:13px;padding:3px 0;border-top:1px dashed #e5e9f0}
+.card-row .k{color:#64748b;min-width:64px;flex:none}
+.card-row .v{flex:1;word-break:break-word}
+.card-row .amt{font-weight:600}
+/* 抽屉 */
+.drawer-mask{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-mask.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;width:560px;max-width:94vw;height:100%;background:#fff;z-index:100;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .22s ease;box-shadow:-6px 0 24px rgba(15,23,42,.18)}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.d-name{font-size:20px;font-weight:700;color:#0f172a;margin-bottom:6px}
+.x{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:#64748b;padding:0 4px}
+.x:hover{color:#0f172a}
+.drawer-body{flex:1;overflow:auto;padding:12px 18px 18px}
+.drawer-foot{display:flex;gap:8px;padding:12px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;flex-wrap:wrap}
+.d-sec{padding:10px 0 6px;border-bottom:1px solid #eef2f7}
+.d-sec:last-child{border-bottom:0}
+.d-title{font-weight:700;font-size:14px;margin-bottom:8px;color:#1e293b}
+.d-won{background:#f0fdf4;margin:8px -18px;padding:12px 18px;border-top:1px solid #bbf7d0;border-bottom:1px solid #bbf7d0}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:6px 10px;font-size:13px}
+.kv-row{display:contents}
+.kv .k{color:#64748b}
+.kv .v{color:#0f172a;word-break:break-word;white-space:pre-wrap}
+.dtable{width:100%;border-collapse:collapse;font-size:12px}
+.dtable th,.dtable td{border:1px solid #cfd6e0;padding:6px 7px;text-align:left;vertical-align:top}
+.dtable th{background:#eef2f8;white-space:nowrap}
+.d-total{margin-top:8px;font-size:13px;text-align:right}
+.rec{display:flex;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px dashed #e5e9f0}
+.rec:last-child{border-bottom:0}
+.rec-time{color:#64748b;white-space:nowrap;font-size:12px}
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto}
+.modal-mask.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:760px;max-width:100%;padding:18px 22px 20px;box-shadow:0 20px 50px rgba(15,23,42,.3)}
+.modal.narrow{width:460px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:17px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .span2{grid-column:1 / -1}
+.field label{display:block;font-size:12px;color:#64748b;margin-bottom:4px}
+.field textarea{resize:vertical}
+.sec-head{display:flex;align-items:center;gap:10px;margin:16px 0 4px;padding-top:12px;border-top:1px solid #e2e8f0}
+.sec-head b{font-size:14px}
+.sec-head .btn{margin-left:auto}
+.pitem{border:1px solid #dbe2ec;border-radius:8px;background:#f8fafc;padding:8px 10px 10px;margin-top:8px}
+.pitem-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;font-weight:600;color:#334155}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pgrid .span2{grid-column:span 2}
+/* 当日行程 */
+.day-list{margin-top:6px}
+.day-item{display:flex;gap:8px;margin-top:8px;align-items:center}
+.day-add{display:flex;gap:8px;margin-top:14px;align-items:center}
+.day-follow{background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.df-item{padding:4px 0;cursor:pointer;color:#92400e}
+.df-item:hover{text-decoration:underline}
+/* 提醒列表 */
+.remind-item{display:flex;align-items:center;gap:10px;border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:10px 12px;margin-top:8px}
+.remind-item .ri-main{flex:1;min-width:0}
+.remind-item .ri-name{font-weight:700;font-size:14px}
+.remind-item .ri-sub{font-size:12px;color:#92400e;margin-top:2px}
+/* 提示 */
+#toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:10px;padding:40px 20px;text-align:center;color:#94a3b8}
+/* ============ 新配色（柔和青绿 + 暖灰） ============ */
+body{background:#f5f6f4;color:#2b2f36}
+.topbar{background:#ffffff;color:#1f2a37;box-shadow:0 1px 0 #e6e8e3,0 4px 14px rgba(31,42,55,.05)}
+.brand{color:#0f766e}
+.pagenav a{color:#5b6472}
+.pagenav a:hover{background:#eef6f4;color:#0f766e}
+.pagenav a.active{background:#0f766e;color:#fff}
+.btn.ghost{background:#fff;border-color:#d9ddd6;color:#3d4652}
+.btn.ghost:hover{background:#f1f5f3}
+.btn.primary{background:#0f766e;border-color:#0f766e}
+.btn.primary:hover{background:#115e59}
+.btn.green{background:#3f9b6b;border-color:#3f9b6b}
+.btn.green:hover{background:#33845a}
+.badge-num{background:#e0624f}
+.stat,.panel,.toolbar,.tablewrap,.card,.empty{border-radius:12px}
+.stat{box-shadow:0 1px 2px rgba(31,42,55,.06);border-left-width:4px}
+.stat:nth-child(1){border-left-color:#8a94a3}
+.stat:nth-child(2){border-left-color:#0f766e}
+.stat:nth-child(3){border-left-color:#3f9b6b}
+.stat:nth-child(4){border-left-color:#e3a33b}
+.stat .num{color:#1f2a37}
+.chip.active{background:#0f766e;border-color:#0f766e}
+.seg button.active{background:#2f3a47}
+input:focus,select:focus,textarea:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+/* 日历 */
+.cal-dow{background:#f0f2ee;border-color:#e2e5df}
+.cal-dow div{color:#5b6472;border-color:#e2e5df}
+.cal-dow div:nth-child(6),.cal-dow div:nth-child(7){color:#c0563f}
+.cal-grid{border-color:#e2e5df}
+.cal-cell{border-color:#e2e5df}
+.cal-cell:hover{background:#f7faf9}
+.cal-cell.other{background:#fafbf9}
+.cal-cell.today{background:#ecf7f5;box-shadow:inset 0 0 0 2px #0f766e}
+.cal-cell.today .cal-daynum{color:#0f766e}
+.cal-cell.holiday .cal-daynum{color:#c0563f}
+.sch{background:#e6f2f0;color:#0f5f58}
+.cal-follow{background:#fdf1dc;color:#9a5b0e}
+.hol{font-size:11px;border-radius:4px;padding:1px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid hsl(var(--h,240) 55% 52%);background:hsl(var(--h,240) 70% 95%);color:hsl(var(--h,240) 60% 28%)}
+.hol.plain{border-left-color:#9aa1ae;background:#f1f2f5;color:#4b5260}
+.hol .hol-c{font-weight:700;margin-right:4px}
+.hol .hol-n{display:inline-block;margin-left:4px;min-width:14px;padding:0 3px;border-radius:7px;background:rgba(0,0,0,.10);font-size:10px;line-height:14px;text-align:center;font-weight:700;vertical-align:1px}
+/* TODO 模式 */
+.tk-do{background:#f4ecd9;color:#7a5d1c}
+.tk-do.more{opacity:.7}
+.tk-fol{background:#fbeedd;color:#9a5a18}
+.tk-won{background:#e2f2e8;color:#2e6e4a;font-weight:600}
+.tk-done{background:#ebe9e3;color:#5f6270;text-decoration:line-through}
+.cal-note{font-size:12px;color:#6b7280;margin:0 0 6px}
+.tk-item{border-radius:3px;margin-top:3px;padding:1px 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tk-item:hover{filter:brightness(.96)}
+/* 客户级别 */
+.tier-chip{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12px;background:#f0f1ee;color:#6f727b;white-space:nowrap}
+.tier-chip.key{background:#fbf0d5;color:#8a5a00;font-weight:700;border:1px solid #e3c37a}
+.badge.tier-key{background:#fbf0d5;color:#8a5a00;border:1px solid #e3c37a}
+.tier-toggle{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #ddd6c2;border-radius:8px;background:#faf8f2;cursor:pointer;font-size:13px}
+.tier-toggle input{width:auto;margin:0}
+.tier-toggle .tier-star{color:#b9b3a2;font-size:15px}
+.tier-toggle.on{background:#fbf3dd;border-color:#e0c179}
+.tier-toggle.on .tier-star{color:#c9931f}
+.fixed-remind{background:#f4ecd9;border:1px solid #e0cf9f;color:#6f5720;border-radius:6px;padding:6px 9px;font-size:13px}
+.hol-legend{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto;font-size:12px;color:#5b6472}
+.hol-legend span{display:inline-flex;align-items:center;gap:4px}
+.hol-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.day-hol{border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px;background:#faf7f2;border:1px solid #efe6d6}
+.day-hol div{padding:2px 0}
+/* 表格 */
+.tablewrap{border-color:#dfe3dc}
+table.tgrid th,table.tgrid td{border-color:#d6dbd3}
+table.tgrid th{background:#eef1ec;color:#2b3440}
+table.tgrid tbody tr:hover td{background:#f4f8f6}
+table.tgrid tbody tr.won td{background:#eef8f1}
+table.tgrid tbody tr.won td.c-name{box-shadow:inset 4px 0 0 #3f9b6b;color:#2c6e45}
+table.tgrid tbody tr.won:hover td{background:#e3f3e8}
+.won-amt{color:#2c7a50}
+.badge.won{background:#e3f3e8;color:#2c6e45}
+.badge.active{background:#e6f2f0;color:#0f5f58}
+.badge.due{background:#fdf1dc;color:#9a5b0e}
+.badge.over,.badge.overdue{background:#fbe5e1;color:#b4372a}
+.badge.off{background:#f0f1ee;color:#7a828d}
+/* 卡片 / 抽屉 */
+.card{border-color:#e2e5df;border-left-color:#0f766e}
+.card.won{background:#f1f9f3;border-color:#bfe1cb;border-left-color:#3f9b6b}
+.card.won .card-name{color:#2c6e45}
+.drawer-head,.drawer-foot{background:#f7f8f5}
+.d-won{background:#f1f9f3;border-color:#cde8d6}
+.dtable th{background:#eef1ec}
+.pitem{background:#f8f9f6;border-color:#e2e5df}
+.remind-item{background:#fdf8ee;border-color:#f1dfb8}
+.remind-item .ri-sub{color:#8a5a12}
+.day-follow{background:#fdf6e8;border-color:#f1dfb8}
+.df-item{color:#8a5a12}
+/* ============ 配色 v3：清爽蓝紫（成交保留薄荷绿用于区分） ============ */
+body{background:#f6f7fb;color:#272b3a}
+.topbar{background:#fff;box-shadow:0 1px 0 #e7e9f2,0 4px 14px rgba(40,48,90,.05)}
+.brand{color:#4f6bed}
+.pagenav a{color:#5c6378}
+.pagenav a:hover{background:#eef1fe;color:#4f6bed}
+.pagenav a.active{background:#4f6bed;color:#fff}
+.btn.ghost{border-color:#dde0ec;color:#3c4257}
+.btn.ghost:hover{background:#f2f4fd}
+.btn.primary{background:#4f6bed;border-color:#4f6bed}
+.btn.primary:hover{background:#3f57d6}
+.btn.green{background:#22b07d;border-color:#22b07d}
+.btn.green:hover{background:#1a9a6b}
+.badge-num{background:#f25f5c}
+.stat:nth-child(1){border-left-color:#a3acc2}
+.stat:nth-child(2){border-left-color:#4f6bed}
+.stat:nth-child(3){border-left-color:#22b07d}
+.stat:nth-child(4){border-left-color:#f59e0b}
+.chip.active{background:#4f6bed;border-color:#4f6bed}
+.seg button.active{background:#4f6bed}
+input:focus,select:focus,textarea:focus{border-color:#4f6bed;box-shadow:0 0 0 3px rgba(79,107,237,.15)}
+.cal-dow{background:#f1f3fa;border-color:#e4e7f1}
+.cal-dow div{color:#5c6378;border-color:#e4e7f1}
+.cal-dow div:nth-child(6),.cal-dow div:nth-child(7){color:#e2574c}
+.cal-grid,.cal-cell{border-color:#e4e7f1}
+.cal-cell:hover{background:#f7f8ff}
+.cal-cell.other{background:#fafbfd}
+.cal-cell.today{background:#f0f3ff;box-shadow:inset 0 0 0 2px #4f6bed}
+.cal-cell.today .cal-daynum{color:#4f6bed}
+.cal-cell.holiday .cal-daynum{color:#e2574c}
+.sch{background:#eef1fe;color:#3b4fc4}
+.cal-follow{background:#fff4e0;color:#a5620a}
+.hol-c{font-weight:700;margin-right:4px}
+.hol-legend{color:#5c6378}
+.day-hol{background:#f8f9fd;border-color:#e7e9f2}
+.tablewrap{border-color:#e1e4ef}
+table.tgrid th,table.tgrid td{border-color:#d9ddeb}
+table.tgrid th{background:#f0f2fa;color:#2c3247}
+table.tgrid tbody tr:hover td{background:#f5f7ff}
+table.tgrid tbody tr.won td{background:#ebfaf3}
+table.tgrid tbody tr.won td.c-name{box-shadow:inset 4px 0 0 #22b07d;color:#13795b}
+table.tgrid tbody tr.won:hover td{background:#dff6ec}
+.won-amt{color:#13795b}
+.badge.won{background:#dff6ec;color:#13795b}
+.badge.active{background:#eef1fe;color:#3b4fc4}
+.badge.due{background:#fff4e0;color:#a5620a}
+.badge.over,.badge.overdue{background:#fde8e7;color:#c9403a}
+.card{border-color:#e4e7f1;border-left-color:#4f6bed}
+.card.won{background:#f0fbf6;border-color:#bfead6;border-left-color:#22b07d}
+.card.won .card-name{color:#13795b}
+.drawer-head,.drawer-foot{background:#f8f9fd}
+.d-won{background:#f0fbf6;border-color:#c9eedc}
+.dtable th{background:#f0f2fa}
+.pitem{background:#f8f9fd;border-color:#e4e7f1}
+.remind-item{background:#fff8ec;border-color:#f6e0b5}
+.day-follow{background:#fff8ec;border-color:#f6e0b5}
+/* 行程完成：中间划线 */
+.sch{cursor:pointer}
+.sch:hover{filter:brightness(.96)}
+.sch.done{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.55;background:#eef0f4;color:#6b7280}
+.done-box{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#5c6378;white-space:nowrap;cursor:pointer}
+.done-box input{width:auto;margin:0}
+.day-item input.is-done{text-decoration:line-through;color:#9aa1ae;background:#f6f7f9}
+/* ============ 配色 v4：藏青 + 香槟金（成交保留绿色用于区分） ============ */
+body{background:#f5f5f2;color:#232838}
+.topbar{background:#1d2640;color:#f3e9cf;box-shadow:0 2px 10px rgba(29,38,64,.25)}
+.brand{color:#e6c97a;letter-spacing:2px}
+.pagenav a{color:rgba(243,233,207,.72)}
+.pagenav a:hover{background:rgba(230,201,122,.14);color:#f3e9cf}
+.pagenav a.active{background:#b8913a;color:#fff}
+.btn.ghost{background:transparent;border-color:rgba(230,201,122,.45);color:#f3e9cf}
+.btn.ghost:hover{background:rgba(230,201,122,.14)}
+.btn{border-color:#d9d4c7}
+.btn.primary{background:#b8913a;border-color:#b8913a;color:#fff}
+.btn.primary:hover{background:#9f7c2e}
+.btn.green{background:#2e6e4a;border-color:#2e6e4a}
+.btn.green:hover{background:#255b3d}
+.badge-num{background:#c0453b}
+.stat{background:#fff}
+.stat:nth-child(1){border-left-color:#1d2640}
+.stat:nth-child(2){border-left-color:#b8913a}
+.stat:nth-child(3){border-left-color:#2e6e4a}
+.stat:nth-child(4){border-left-color:#c97a2b}
+.stat .num{color:#1d2640}
+.chip.active{background:#1d2640;border-color:#1d2640;color:#f3e9cf}
+.seg button.active{background:#1d2640;color:#f3e9cf}
+input:focus,select:focus,textarea:focus{border-color:#b8913a;box-shadow:0 0 0 3px rgba(184,145,58,.18)}
+.cal-title{color:#1d2640}
+.cal-dow{background:#1d2640;border-color:#1d2640}
+.cal-dow div{color:#f3e9cf;border-color:#2c3756}
+.cal-dow div:nth-child(6),.cal-dow div:nth-child(7){color:#e6c97a}
+.cal-grid,.cal-cell{border-color:#e5e2da}
+.cal-cell:hover{background:#fbf8f0}
+.cal-cell.other{background:#f8f7f3}
+.cal-cell.today{background:#f8f0dc;box-shadow:inset 0 0 0 2px #b8913a}
+.cal-cell.today .cal-daynum{color:#8a6a22}
+.cal-cell.holiday .cal-daynum{color:#c0453b}
+.sch{background:#f4ecd9;color:#7a5d1c}
+.sch.done{background:#ebe9e3;color:#5f6270;opacity:1;text-decoration-color:#5f6270}
+.pagenav a.active,.btn.primary{background:#9a7628;border-color:#9a7628;color:#fff}
+.btn.primary:hover{background:#85661f}
+.cal-follow{background:#fbeedd;color:#9a5a18}
+.hol-legend{color:#5c6070}
+.day-hol{background:#faf8f2;border-color:#ece6d6}
+.tablewrap{border-color:#dedad0}
+table.tgrid th,table.tgrid td{border-color:#d8d3c6}
+table.tgrid th{background:#1d2640;color:#f3e9cf;border-color:#2c3756}
+table.tgrid tbody tr:hover td{background:#fbf7ec}
+table.tgrid tbody tr.won td{background:#e9f3ec}
+table.tgrid tbody tr.won td.c-name{box-shadow:inset 4px 0 0 #2e6e4a;color:#2e6e4a}
+table.tgrid tbody tr.won:hover td{background:#ddeee2}
+.won-amt{color:#2e6e4a}
+.badge.won{background:#e1f0e6;color:#2e6e4a}
+.badge.active{background:#f4ecd9;color:#7a5d1c}
+.badge.due{background:#fbeedd;color:#9a5a18}
+.badge.over,.badge.overdue{background:#f8e3e0;color:#b03a30}
+.badge.off{background:#eeeeea;color:#6f727b}
+.card{border-color:#e5e2da;border-left-color:#b8913a}
+.card.won{background:#eff6f1;border-color:#c5e0ce;border-left-color:#2e6e4a}
+.card.won .card-name{color:#2e6e4a}
+.drawer-head{background:#1d2640;border-bottom-color:#1d2640}
+.drawer-head .d-name{color:#f3e9cf}
+.drawer-head .hint{color:rgba(243,233,207,.75)}
+.drawer-head .x{color:rgba(243,233,207,.8)}
+.drawer-head .x:hover{color:#fff}
+.drawer-foot{background:#f8f7f3}
+.d-won{background:#eff6f1;border-color:#c5e0ce}
+.dtable th{background:#f4ecd9}
+.pitem{background:#faf9f5;border-color:#e5e2da}
+.remind-item{background:#fdf6ea;border-color:#efd9b3}
+.day-follow{background:#fdf6ea;border-color:#efd9b3}
+.done-box{color:#5c6070}
+.done-box input{accent-color:#b8913a}
+/* 国家配色（v4 藏青金）：七国 */
+.hol.cn{background:#fdecea;color:#b4232a;border-color:#d9443c}
+.hol.ru{background:#e8eefb;color:#24408c;border-color:#2b4c9b}
+.hol.br{background:#e6f4e6;color:#1a5f33;border-color:#1f6b3a}
+.hol.in{background:#fdf0e3;color:#95490f;border-color:#e08a3c}
+.hol.uk{background:#f1ebfd;color:#5b2fb0;border-color:#7c3aed}
+.hol.us{background:#e9f0fb;color:#2f4f8f;border-color:#5b7bc4}
+.hol.mx{background:#e3f5f2;color:#0a6d62;border-color:#0e8a7d}
+.hol.west{background:#eef1f7;color:#46587a;border-color:#8496b8}
+.hol.me{background:#e9f5ec;color:#2c6e45;border-color:#4c9a68}
+.hol.intl{background:#f2eff8;color:#5b4a86;border-color:#9c8cc4}
+.hol .hol-n{display:inline-block;margin-left:4px;min-width:14px;padding:0 3px;border-radius:7px;background:rgba(0,0,0,.12);font-size:10px;line-height:14px;text-align:center;font-weight:700;vertical-align:1px}
+/* 上方节日提示条 */
+.hol-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 10px;padding:8px 12px;border-radius:8px;background:#fbf5e6;border:1px solid #e8d6a6;font-size:13px;color:#5c4715}
+.hol-banner b{color:#8a5a00}
+.hol-banner .hb-more{margin-left:auto;font-size:12px;color:#7a6a45}
+.hol-banner .btn.sm{padding:2px 10px;font-size:12px}
+/* 节日名单弹窗 */
+.hm-title{font-weight:700;color:#1d2640;margin:0 0 8px}
+.hm-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid #e5e2da;margin-bottom:6px;background:#fff;cursor:pointer}
+.hm-item:hover{background:#fbf7ec}
+.hm-item .hm-name{font-weight:600;color:#1d2640}
+.hm-item .hm-sub{font-size:12px;color:#6b7280}
+.hm-item .hm-go{margin-left:auto;font-size:12px;color:#9a7628}
+.hm-note{font-size:12px;color:#8a6d3b;background:#fbf5e6;border:1px solid #e8d6a6;border-radius:8px;padding:6px 10px;margin-top:8px}
+/* ===== 日历格子：可放下 6 项，全部显示不折叠，带 1. 2. 序号 ===== */
+.cal-cell{min-height:158px;overflow:visible}
+.cal-cell .cnum{display:inline-block;min-width:15px;font-weight:700;color:#8a7f68;margin-right:1px}
+.cal-cell .tk-item .cnum{color:#7a6a45}
+.cal-cell .hol .cnum{color:inherit;opacity:.75}
+.cal-follow .cnum{font-weight:700}
+/* ===== 超过 1 个月未跟进：整行标红 ===== */
+table.tgrid tbody tr.stale td{background:#fdecea;color:#b03a30}
+table.tgrid tbody tr.stale td.c-name{box-shadow:inset 4px 0 0 #c0453b;color:#b03a30;font-weight:700}
+table.tgrid tbody tr.stale:hover td{background:#fbdcd7}
+table.tgrid tbody tr.stale td .hint{color:#c4695f}
+.card.stale{background:#fdecea;border-color:#f0b8b0;border-left-color:#c0453b}
+.card.stale .card-name{color:#b03a30}
+.stale-tip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:#fbdcd7;color:#b03a30;font-size:12px;font-weight:600}
+/* ===== 模板管理（简洁版） ===== */
+.tpl-head{display:flex;align-items:baseline;gap:10px;padding:2px 2px 10px}
+.tpl-head .tpl-h{font-size:16px;font-weight:700;color:#1d2640}
+.tpl-head .btn{margin-left:auto}
+.tpl-sec{border-top:1px solid #e9e4d8}
+.tpl-type{border-bottom:1px solid #e9e4d8}
+.tpl-type-head{display:flex;align-items:center;gap:10px;padding:11px 2px}
+.tpl-type-name{font-weight:700;color:#1d2640;font-size:15px}
+.tpl-type-cnt{font-size:12px;color:#9a917c}
+.tpl-acts{margin-left:auto;display:flex;align-items:center;gap:2px}
+.tpl-link{background:none;border:none;color:#8d8672;font-size:12px;padding:3px 7px;border-radius:5px;cursor:pointer}
+.tpl-link:hover{background:#f4f1e8;color:#1d2640}
+.tpl-link.danger:hover{background:#fdf0ee;color:#b03a30}
+.tpl-link.up{color:#8a6a22;font-weight:700}
+.tpl-link.up:hover{background:#f6edd8}
+.tpl-items{padding:0 0 6px 2px}
+.tpl-row{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 4px;border-radius:7px}
+.tpl-row:hover{background:#faf8f1}
+.tpl-row .tpl-ico{flex:none;width:34px;height:20px;border-radius:4px;background:#eef0f5;color:#5a6477;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tpl-row .tpl-main{min-width:0;flex:1;display:flex;align-items:baseline;gap:8px}
+.tpl-row .tpl-name{color:#1f2740;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-row .tpl-sub{font-size:11px;color:#a39b86;white-space:nowrap;flex:none}
+.tpl-row .tpl-acts{gap:0}
+.tpl-row .btn.dl{padding:3px 10px;font-size:12px;margin-right:4px}
+.tpl-none{font-size:13px;color:#a39b86;padding:0 0 12px 2px;cursor:pointer}
+.tpl-none:hover{color:#8a6a22}
+/* 云同步状态点 */
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c9cfdb;flex:none}
+.sync-dot.ok{background:#16a34a}
+.sync-dot.busy{background:#e0a030}
+.sync-dot.err{background:#dc2626}
+.sync-dot.off{background:#c9cfdb}
+.sync-row{display:flex;gap:10px;align-items:center;margin-top:10px;padding:9px 11px;border:1px solid #e5e2da;border-radius:8px;background:#faf9f5;font-size:13px}
+.sync-row .grow{flex:1}
+@media (max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .form-grid,.pgrid{grid-template-columns:1fr}
+  .pgrid .span2{grid-column:auto}
+  .topbar{flex-wrap:wrap;height:auto;padding:8px 12px}
+  main{padding:12px}
+}
+</style>
+<script id="crmSeed" type="application/json">null</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">客户跟进管理</div>
+  <nav class="pagenav">
+    <a href="#home" data-page="home">总览</a>
+    <a href="#customers" data-page="customers">客户管理</a>
+    <a href="#templates" data-page="templates">模板管理</a>
+  </nav>
+  <div class="top-actions">
+    <button class="btn ghost" id="remindBtn">提醒 <span class="badge-num zero" id="remindCount">0</span></button>
+    <button class="btn ghost" id="syncBtn" title="云同步：把数据存到你的 GitHub 私有仓库，任何电脑打开这个网址都能看到同一份数据"><span class="sync-dot" id="syncDot"></span>云同步</button>
+    <button class="btn ghost" id="saveHtmlBtn" title="把当前全部数据打包进一个网页文件里；把这个文件拷到别的电脑打开，数据就在里面">保存为网页</button>
+    <button class="btn ghost" id="exportBtn">导出备份</button>
+    <button class="btn ghost" id="importBtn">导入备份</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <input type="file" id="tplFile" multiple hidden>
+  </div>
+</header>
+
+<main>
+  <!-- 总览 -->
+  <section id="pageHome" class="page active">
+    <div class="stats" id="statsRow"></div>
+    <div class="panel">
+      <div class="cal-head">
+        <button class="btn sm" id="calPrev">‹ 上月</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button class="btn sm" id="calToday">今天</button>
+        <button class="btn sm" id="calNext">下月 ›</button>
+        <span class="hint">点任意日期可填写当日行程（只记日期，不记时间）</span>
+        <div class="seg" id="calModeSeg" style="margin-left:auto">
+          <button type="button" data-calmode="cal" class="active">日历</button>
+          <button type="button" data-calmode="todo">待办 TODO</button>
+        </div>
+      </div>
+      <div class="hol-banner" id="holBanner" style="display:none"></div>
+      <div class="cal-dow"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </section>
+
+  <!-- 客户管理 -->
+  <section id="pageCustomers" class="page">
+    <div class="toolbar">
+      <input id="searchInput" placeholder="搜索客户名称、联系人、国家、产品…">
+      <div class="chips" id="filterChips">
+        <button class="chip active" data-filter="all">全部</button>
+        <button class="chip" data-filter="active">跟进中</button>
+        <button class="chip" data-filter="won">已成交</button>
+        <button class="chip" data-filter="due">待跟进</button>
+        <button class="chip" data-filter="overdue">已逾期</button>
+        <button class="chip" data-filter="key">★ 重点客户</button>
+        <button class="chip" data-filter="normal">一般客户</button>
+      </div>
+      <select id="sortSel">
+        <option value="recent">最近更新</option>
+        <option value="follow">下次跟进时间</option>
+        <option value="name">名称 A→Z</option>
+      </select>
+      <div class="seg" id="viewSeg">
+        <button data-view="table" class="active">表格</button>
+        <button data-view="cards">卡片</button>
+      </div>
+      <div class="seg" id="zoomSeg">
+        <button data-zoom="full" class="active">详细</button>
+        <button data-zoom="mini">精简</button>
+      </div>
+      <button class="btn primary" id="addCustBtn" style="margin-left:auto">+ 客户登记</button>
+    </div>
+    <div id="listArea"></div>
+  </section>
+
+  <!-- 模板管理 -->
+  <section id="pageTemplates" class="page">
+    <div class="panel" style="margin-top:0;padding:14px 20px 18px">
+      <div class="tpl-head">
+        <span class="tpl-h">模板管理</span>
+        <span class="hint">点类型右侧「上传」添加模板，点文件名下载</span>
+        <button class="btn sm primary" id="addTplTypeBtn">+ 新增类型</button>
+      </div>
+      <div id="tplArea"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 客户详情抽屉 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="d-name" id="dName"></div>
+      <div id="dBadges"></div>
+    </div>
+    <button class="x" id="dClose" title="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+  <div class="drawer-foot" id="dFoot"></div>
+</aside>
+
+<!-- 新增 / 编辑客户 -->
+<div class="modal-mask" id="mCust">
+  <div class="modal">
+    <div class="modal-head"><h3 id="custModalTitle">新增客户</h3><button class="x" data-close="mCust">×</button></div>
+    <div class="form-grid">
+      <div class="field"><label>客户名称 / 公司</label><input id="fName" placeholder="必填"></div>
+      <div class="field"><label>联系人</label><input id="fContact" placeholder="选填"></div>
+      <div class="field"><label>国家</label><input id="fCountry" placeholder="选填"></div>
+      <div class="field"><label>电话</label><input id="fPhone" placeholder="选填"></div>
+      <div class="field"><label>邮箱</label><input id="fEmail" placeholder="选填"></div>
+      <div class="field"><label>客户来源</label>
+        <input id="fSource" list="sourceList" placeholder="选填 / 可下拉选择">
+        <datalist id="sourceList">
+          <option value="阿里巴巴国际站"></option>
+          <option value="展会"></option>
+          <option value="官网询盘"></option>
+          <option value="谷歌搜索"></option>
+          <option value="社媒"></option>
+          <option value="老客户介绍"></option>
+          <option value="其他"></option>
+        </datalist>
+      </div>
+      <div class="field"><label>报价时间</label><input id="fQuoteDate" type="date"></div>
+      <div class="field"><label>金额币种（产品合同金额 / 成交金额默认用此币种）</label>
+        <select id="fCurrency">
+          <option value="USD">美元 $</option>
+          <option value="CNY">人民币 ¥</option>
+        </select>
+      </div>
+      <div class="field"><label>客户级别</label>
+        <select id="fTier">
+          <option value="normal">一般客户</option>
+          <option value="key">重点客户 ★</option>
+        </select>
+        <div class="hint" style="margin-top:4px">客户列表可一键筛选重点 / 一般；详情里也能直接勾选。</div>
+      </div>
+      <div class="field"><label>跟进提醒（手动选择）</label>
+        <select id="fFollowMode">
+          <option value="m1">每 1 个月（强制，所有客户都有）</option>
+          <option value="d3">每 3 天提醒一次</option>
+          <option value="d7">每 7 天提醒一次</option>
+          <option value="d15">每 15 天提醒一次</option>
+        </select>
+        <div class="hint" id="followHint" style="margin-top:4px"></div>
+      </div>
+      <div class="field span2"><label>最新情况</label><textarea id="fLatest" rows="2" placeholder="选填，例如：已发报价，等客户确认数量"></textarea></div>
+      <div class="field span2"><label>补充信息（客户情况）</label><textarea id="fMemo" rows="2" placeholder="选填，例如：公司规模、采购习惯、付款方式等"></textarea></div>
+    </div>
+
+    <div class="sec-head">
+      <b>产品明细</b>
+      <span class="hint">全部选填 · 可增加或减少多个产品</span>
+      <button class="btn sm primary" id="addProdBtn" type="button">+ 添加产品</button>
+    </div>
+    <div id="prodList"></div>
+
+    <div class="modal-foot">
+      <button class="btn" data-close="mCust" type="button">取消</button>
+      <button class="btn primary" id="saveCustBtn" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 转入已成交 -->
+<div class="modal-mask" id="mWon">
+  <div class="modal narrow">
+    <div class="modal-head"><h3>转入已成交</h3><button class="x" data-close="mWon">×</button></div>
+    <div class="muted" style="margin-bottom:10px">客户：<b id="wName" style="color:#0f172a"></b></div>
+    <div class="form-grid">
+      <div class="field"><label>成交金额</label><input id="wAmount" inputmode="decimal" placeholder="必填，例如 2310"></div>
+      <div class="field"><label>币种</label>
+        <select id="wCurrency">
+          <option value="USD">美元 $</option>
+          <option value="CNY">人民币 ¥</option>
+        </select>
+      </div>
+      <div class="field span2"><label>成交日期</label><input id="wDate" type="date"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="mWon" type="button">取消</button>
+      <button class="btn green" id="wConfirm" type="button">确认已成交</button>
+    </div>
+  </div>
+</div>
+
+<!-- 标记已跟进 -->
+<div class="modal-mask" id="mFollow">
+  <div class="modal narrow">
+    <div class="modal-head"><h3>标记已跟进</h3><button class="x" data-close="mFollow">×</button></div>
+    <div class="muted" style="margin-bottom:10px">客户：<b id="fName2" style="color:#0f172a"></b></div>
+    <div class="field"><label>本次跟进情况（选填，填写后会写入「最新情况」）</label><textarea id="fNote" rows="3" placeholder="例如：客户确认样品，下周寄出"></textarea></div>
+    <div class="hint" id="fHint" style="margin-top:10px"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close="mFollow" type="button">取消</button>
+      <button class="btn primary" id="fConfirm" type="button">确认已跟进</button>
+    </div>
+  </div>
+</div>
+
+<!-- 节日联系人 -->
+<div class="modal-mask" id="mHol">
+  <div class="modal narrow">
+    <div class="modal-head"><h3>节日联系人</h3><button class="x" data-close="mHol">×</button></div>
+    <div id="mHolBody"></div>
+    <div class="modal-foot"><button class="btn" data-close="mHol" type="button">关闭</button></div>
+  </div>
+</div>
+
+<!-- 当日行程 -->
+<div class="modal-mask" id="mDay">
+  <div class="modal narrow">
+    <div class="modal-head"><h3 id="mDayTitle">当日行程</h3><button class="x" data-close="mDay">×</button></div>
+    <div id="mDayBody"></div>
+    <div class="modal-foot"><button class="btn" data-close="mDay" type="button">完成</button></div>
+  </div>
+</div>
+
+<!-- 提醒列表 -->
+<div class="modal-mask" id="mRemind">
+  <div class="modal narrow">
+    <div class="modal-head"><h3>跟进提醒</h3><button class="x" data-close="mRemind">×</button></div>
+    <div id="remindList"></div>
+    <div class="modal-foot">
+      <button class="btn" id="notifyBtn" type="button" style="margin-right:auto">开启系统通知</button>
+      <button class="btn" data-close="mRemind" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模板管理：新增类型 / 重命名 -->
+<div class="modal-mask" id="mTplType">
+  <div class="modal narrow">
+    <div class="modal-head"><h3 id="tplTypeTitle">新增模板类型</h3><button class="x" data-close="mTplType">×</button></div>
+    <div class="field"><label>类型名称</label><input id="tplTypeName" placeholder="例如：报价（英文）"></div>
+    <div class="hint" style="margin-top:8px">每种类型里可以上传多个模板文件（PDF / Word / Excel / 图片等），点文件名即可下载。</div>
+    <div class="modal-foot">
+      <button class="btn" data-close="mTplType" type="button">取消</button>
+      <button class="btn primary" id="saveTplTypeBtn" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 云同步设置 -->
+<div class="modal-mask" id="mSync">
+  <div class="modal">
+    <div class="modal-head"><h3>云同步</h3><button class="x" data-close="mSync">×</button></div>
+    <div class="hint" style="margin-bottom:10px">填一次就好：把数据存到你的 GitHub 私有仓库。之后在任何电脑、手机上打开同一个网址，看到的都是同一份数据。</div>
+    <div class="form-grid">
+      <div class="field"><label>GitHub 用户名</label><input id="sUser" placeholder="例如 yourname"></div>
+      <div class="field"><label>仓库名（私有仓库）</label><input id="sRepo" placeholder="例如 crm-data"></div>
+      <div class="field span2"><label>Fine-grained Token（只勾 Contents 读写）</label><input id="sToken" type="password" placeholder="github_pat_..."></div>
+      <div class="field"><label>数据文件路径</label><input id="sPath" value="crm-data.json"></div>
+      <div class="field"><label>同步策略</label>
+        <select id="sMode">
+          <option value="merge">合并（按每条记录修改时间取新，推荐）</option>
+          <option value="cloud">以云端为准（用云端覆盖本机）</option>
+        </select>
+      </div>
+    </div>
+    <div id="sMsg" class="hint" style="margin-top:10px"></div>
+    <div class="modal-foot">
+      <button class="btn" id="sPullBtn" type="button">从云端拉取</button>
+      <button class="btn primary" id="sSaveBtn" type="button">保存并开始同步</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 基础 ================= */
+const $ = id => document.getElementById(id);
+const KEY_CUST = 'crm_customers_v1';
+const KEY_VIEW = 'crm_view_v1';
+const CUR_META = { USD: { sym: '$', name: '美元' }, CNY: { sym: '¥', name: '人民币' } };
+const PROD_FIELDS = [
+  ['product', '产品'], ['qty', '数量'], ['material', '材质'],
+  ['amount', '合同金额'], ['note', '备注'], ['hs', 'HS']
+];
+/* 提醒规则：
+   - 每 3 / 7 / 15 天：手动给客户单独设的「快速提醒」（可随便改，同一时间只算一个周期）
+   - 1 个月：每个客户强制固定，不能关闭；超过 1 个月没跟进 → 客户变成红色
+   实际下次跟进日 = max(周期基准日, 手动周期日)，谁更晚按谁提醒 */
+const KEY_TPL = 'crm_templates_v1';
+const FOLLOW_FIXED = 'monthly';
+const CYCLE_LABEL = { d3: '每 3 天', d7: '每 7 天', d15: '每 15 天' };
+const CYCLE_DAYS = { d3: 3, d7: 7, d15: 15 };
+const STALE_DAYS = 30;
+const TPL_TYPES_DEFAULT = ['报价（英文）', '报价（中文）', 'PI（形式发票）', 'CI（商业发票）', '装箱单（英文）', '合同（英文）', '其他'];
+const REMIND_LABEL = { monthly: '每月提醒一次' };
+const STATUS_LABEL = { active: '跟进中', won: '已成交', due: '待跟进', overdue: '已逾期' };
+const TIER_LABEL = { key: '重点客户', normal: '一般客户' };
+const DAY_MS = 86400000;
+
+function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function curOf(c) { return (c && c.currency === 'CNY') ? 'CNY' : 'USD'; }
+function curSym(cur) { return (CUR_META[cur] || CUR_META.USD).sym; }
+function fmtNum(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function fmtMoney(amount, cur) {
+  if (amount === '' || amount == null || isNaN(Number(amount))) return '—';
+  return curSym(cur) + fmtNum(amount);
+}
+function parseAmount(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(/,/g, '').trim()); return isFinite(n) ? n : null; }
+function dateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function parseDateStr(s) { // 'YYYY-MM-DD' -> 本地 0 点 Date
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+function fmtDateCN(s) { const d = parseDateStr(s); return d ? (d.getMonth() + 1) + '月' + d.getDate() + '日' : '—'; }
+function fmtDateTimeCN(s) {
+  if (!s) return '—';
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(s);
+  if (!m) { const d = parseDateStr(s); return d ? (m2(d)) : '—'; }
+  return Number(m[2]) + '月' + Number(m[3]) + '日 ' + m[4] + ':' + m[5];
+}
+function m2(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function fmtNow() { const d = new Date(); return m2(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+/* ================= 状态 ================= */
+let ui = { page: 'home', view: 'table', zoom: 'full', filter: 'all', sort: 'recent', search: '', calMode: 'cal' };
+let state = { customers: [], schedules: [], templates: { types: [], items: [] }, tombstones: { cust: {}, sch: {}, tpl: {}, tplType: {} } };
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0-11
+let editingId = null;
+let drawerId = null;
+let dayKey = null;
+let wonTargetId = null;
+let followTargetId = null;
+let prodDraft = [];
+let prodSeq = 0;
+
+function save() {
+  try { localStorage.setItem(KEY_CUST, JSON.stringify({ customers: state.customers, schedules: state.schedules, tombstones: state.tombstones || {}, savedAt: new Date().toISOString() })); }
+  catch (e) { toast('保存失败：浏览器本地存储不可用或已满'); }
+  if (typeof onLocalSave === 'function') onLocalSave();
+}
+function saveView() { try { localStorage.setItem(KEY_VIEW, JSON.stringify(ui)); } catch (e) { /* 忽略 */ } }
+
+function normProduct(p, cur) {
+  const o = (p && typeof p === 'object') ? p : {};
+  const amt = parseAmount(o.amount);
+  return {
+    id: o.id || ('p' + (prodSeq++)),
+    product: o.product || '',
+    qty: o.qty == null ? '' : String(o.qty),
+    material: o.material || '',
+    amount: (amt == null) ? '' : amt,
+    cur: (o.cur === 'CNY' || o.cur === 'USD') ? o.cur : (cur || 'USD'),
+    note: o.note || '',
+    hs: o.hs || ''
+  };
+}
+function normCustomer(c) {
+  const o = (c && typeof c === 'object') ? c : {};
+  const cur = (o.currency === 'CNY') ? 'CNY' : 'USD';
+  const mode = FOLLOW_FIXED;
+  const cust = {
+    tier: o.tier === 'key' ? 'key' : 'normal',
+    id: o.id || uid(),
+    name: String(o.name || '客户'),
+    contact: o.contact || '',
+    country: o.country || '',
+    phone: o.phone || '',
+    email: o.email || '',
+    source: o.source || '',
+    quoteDate: o.quoteDate || '',
+    latest: o.latest || '',
+    memo: o.memo || '',
+    products: Array.isArray(o.products) ? o.products.map(p => normProduct(p, cur)) : [],
+    currency: cur,
+    followMode: mode,
+    cycle: ['d3', 'd7', 'd15'].includes(o.cycle) ? o.cycle : '',
+    nextFollowAt: o.nextFollowAt || '',
+    cycleNextAt: o.cycleNextAt || '',
+    stage: o.stage === 'won' ? 'won' : 'active',
+    wonAmount: (o.wonAmount === '' || o.wonAmount == null) ? '' : (parseAmount(o.wonAmount) == null ? '' : parseAmount(o.wonAmount)),
+    wonCurrency: (o.wonCurrency === 'CNY' || o.wonCurrency === 'USD') ? o.wonCurrency : cur,
+    wonDate: o.wonDate || '',
+    records: Array.isArray(o.records) ? o.records.filter(r => r && (r.text || r.time)).map(r => ({ time: r.time || '', text: r.text || '' })) : [],
+    createdAt: o.createdAt || new Date().toISOString(),
+    updatedAt: o.updatedAt || new Date().toISOString(),
+    reminded: o.reminded || '',
+    lastFollowAt: o.lastFollowAt || ''
+  };
+  return cust;
+}
+function loadData() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY_CUST) || 'null'); } catch (e) { raw = null; }
+  /* 文件里自带的数据（保存为网页时打包进来的）：本地没有数据时用它 */
+  let seed = null;
+  try {
+    const el = document.getElementById('crmSeed');
+    if (el && el.textContent && el.textContent.trim() !== 'null') seed = JSON.parse(el.textContent);
+  } catch (e) { seed = null; }
+  const seedNewer = seed && seed.exportedAt && (!raw || !raw.savedAt || String(seed.exportedAt) > String(raw.savedAt));
+  if (seed && (!raw || !raw.customers || !raw.customers.length || seedNewer)) {
+    if (Array.isArray(seed.customers)) {
+      raw = { customers: seed.customers, schedules: seed.schedules || [], templates: seed.templates || null, savedAt: seed.exportedAt };
+      /* 把文件自带的数据写进本机，之后在本机继续改会直接存下来 */
+      try { localStorage.setItem(KEY_CUST, JSON.stringify({ customers: seed.customers, schedules: seed.schedules || [], savedAt: seed.exportedAt })); } catch (e) { /* 忽略 */ }
+      if (seed.templates && Array.isArray(seed.templates.types)) {
+        try { localStorage.setItem(KEY_TPL, JSON.stringify(seed.templates)); } catch (e) { /* 忽略 */ }
+      }
+    }
+  }
+  if (raw && Array.isArray(raw.customers)) {
+    state.customers = raw.customers.map(normCustomer);
+    state.schedules = Array.isArray(raw.schedules) ? raw.schedules.filter(s => s && s.date).map(s => ({ id: s.id || uid(), date: s.date, text: s.text || '', done: !!s.done })) : [];
+    state.tombstones = (raw.tombstones && typeof raw.tombstones === 'object') ? raw.tombstones : { cust: {}, sch: {}, tpl: {}, tplType: {} };
+    if (raw.templates && Array.isArray(raw.templates.types)) state.templates = { types: raw.templates.types.slice(), items: Array.isArray(raw.templates.items) ? raw.templates.items : [] };
+    else loadTemplates();
+  } else {
+    state.customers = [];
+    state.schedules = [];
+    loadTemplates();
+  }
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY_VIEW) || 'null');
+    if (v && typeof v === 'object') {
+      if (['table', 'cards'].includes(v.view)) ui.view = v.view;
+      if (['full', 'mini'].includes(v.zoom)) ui.zoom = v.zoom;
+      if (['all', 'active', 'won', 'due', 'overdue', 'key', 'normal'].includes(v.filter)) ui.filter = v.filter;
+      if (['cal', 'todo'].includes(v.calMode)) ui.calMode = v.calMode;
+      if (['recent', 'follow', 'name'].includes(v.sort)) ui.sort = v.sort;
+      if (typeof v.search === 'string') ui.search = v.search;
+      if (['home', 'customers', 'templates'].includes(v.page)) ui.page = v.page;
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+/* ================= 业务辅助 ================= */
+function getCust(id) { return state.customers.find(c => c.id === id) || null; }
+function prodList(c) { return Array.isArray(c.products) ? c.products : []; }
+function prodNames(c) { return prodList(c).map(p => (p.product || '').trim()).filter(Boolean); }
+function prodText(c, max) {
+  const names = prodNames(c);
+  if (!names.length) return '—';
+  const s = names.join('、');
+  return (max && s.length > max) ? s.slice(0, max) + '…' : s;
+}
+function prodAmtOf(p) { const n = parseAmount(p.amount); return n == null ? 0 : n; }
+function prodTotal(c, cur) { // 该币种下产品合同金额合计
+  return prodList(c).reduce((s, p) => s + ((p.cur || curOf(c)) === cur ? prodAmtOf(p) : 0), 0);
+}
+function contractTotals(c) { // 返回 [{cur, sum}] 有金额的币种
+  const out = [];
+  ['USD', 'CNY'].forEach(cur => { const s = prodTotal(c, cur); if (s > 0) out.push({ cur, sum: s }); });
+  return out;
+}
+function contractLabel(c) {
+  const ts = contractTotals(c);
+  if (!ts.length) return '—';
+  return ts.map(t => fmtMoney(t.sum, t.cur)).join(' / ');
+}
+function curSummary(c) {
+  const found = [];
+  prodList(c).forEach(p => { const cur = p.cur || curOf(c); if (prodAmtOf(p) > 0 && !found.includes(cur)) found.push(cur); });
+  if (!found.length) found.push(curOf(c));
+  return found.map(cur => cur + ' ' + curSym(cur)).join(' / ');
+}
+
+/* 提醒周期：base 日期 + 每 N 天 -> 下次日期 */
+function nextCycleDate(baseStr, n) {
+  const d = parseDateStr(baseStr) || new Date();
+  return dateStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+}
+/* 固定「每月一次」：加 1 个月；如果目标月没有这一天（如 1/31 → 2/31），就落在该月最后一天 */
+function addOneMonth(ds) {
+  const d = parseDateStr(ds) || new Date();
+  const y = d.getFullYear(), m = d.getMonth();
+  const lastDay = new Date(y, m + 2, 0).getDate();
+  return dateStr(new Date(y, m + 1, Math.min(d.getDate(), lastDay)));
+}
+/* 固定每月基准日：优先 nextFollowAt，否则用「最近一次跟进 + 1 个月」（没有任何记录则用创建日） */
+function monthlyBaseOf(c) {
+  if (c.nextFollowAt) return String(c.nextFollowAt).slice(0, 10);
+  const base = c.lastFollowAt ? String(c.lastFollowAt).slice(0, 10) : ((c.createdAt || '').slice(0, 10) || todayStr());
+  return addOneMonth(base);
+}
+/* 手动短周期（每 3/7/15 天）的下次日期 */
+function cycleNextOf(c) {
+  if (!c.cycle || !CYCLE_DAYS[c.cycle]) return '';
+  if (c.cycleNextAt) return String(c.cycleNextAt).slice(0, 10);
+  const base = c.lastFollowAt ? String(c.lastFollowAt).slice(0, 10) : ((c.createdAt || '').slice(0, 10) || todayStr());
+  return nextCycleDate(base, CYCLE_DAYS[c.cycle]);
+}
+/* 实际跟进日：带上手动周期里更早的那一个（谁先到就按谁） */
+function followTimeOf(c) {
+  const m = monthlyBaseOf(c);
+  const cy = cycleNextOf(c);
+  if (cy && cy < m) return cy;
+  return m;
+}
+function isCycleDue(c) {
+  const cy = cycleNextOf(c);
+  return !!cy && cy <= todayStr();
+}
+/* 超过 1 个月没跟进（按月基准日算，未成交才标红） */
+function isStale(c) {
+  if (c.stage === 'won') return false;
+  const m = monthlyBaseOf(c);
+  return !!m && m < todayStr();
+}
+function statusOf(c) {
+  if (c.stage === 'won') return 'won';
+  const t = followTimeOf(c);
+  if (!t) return 'active';
+  const td = todayStr();
+  if (t < td) return 'overdue';
+  if (t === td) return 'due';
+  return 'active';
+}
+function statusLabel(c) { return STATUS_LABEL[statusOf(c)]; }
+function followText(c) {
+  if (c.stage === 'won') return '—';
+  const t = followTimeOf(c);
+  if (!t) return '—';
+  const td = todayStr();
+  const cy = cycleNextOf(c);
+  const which = (cy && cy === t) ? CYCLE_LABEL[c.cycle] : '每月一次';
+  if (t < td) return '已逾期 · 应 ' + fmtDateCN(t) + '（' + which + '）';
+  if (t === td) return '今天 · ' + which;
+  return fmtDateCN(t) + ' · ' + which;
+}
+function remindModeShort(c) {
+  const cy = cycleNextOf(c);
+  if (cy && cy <= monthlyBaseOf(c)) return CYCLE_LABEL[c.cycle];
+  return '每月一次';
+}
+/* 所有到点或已逾期的客户（角标 / 提醒列表用，不受“已弹过”影响） */
+function dueCustomers() {
+  return state.customers.filter(c => {
+    if (c.stage === 'won') return false;
+    const t = followTimeOf(c);
+    return !!t && t <= todayStr();
+  });
+}
+/* 本轮新到期、还没弹过提醒的客户（用于弹提示 / 系统通知） */
+function freshDue() {
+  return dueCustomers().filter(c => c.reminded !== (followTimeOf(c) || ''));
+}
+
+/* ================= 页面切换 ================= */
+function showPage(name) {
+  if (!['home', 'customers', 'templates'].includes(name)) name = 'home';
+  ui.page = name;
+  $('pageHome').classList.toggle('active', name === 'home');
+  $('pageCustomers').classList.toggle('active', name === 'customers');
+  $('pageTemplates').classList.toggle('active', name === 'templates');
+  document.querySelectorAll('.pagenav a').forEach(a => a.classList.toggle('active', a.dataset.page === name));
+  saveView();
+  renderAll();
+}
+
+/* ================= 渲染：统计 ================= */
+function wonSum() {
+  let usd = 0, cny = 0, n = 0;
+  state.customers.forEach(c => {
+    if (c.stage !== 'won') return;
+    n++;
+    const a = parseAmount(c.wonAmount);
+    if (a == null) return;
+    if (c.wonCurrency === 'CNY') cny += a; else usd += a;
+  });
+  return { usd, cny, n };
+}
+function renderStats() {
+  const total = state.customers.length;
+  const won = state.customers.filter(c => c.stage === 'won').length;
+  const active = total - won;
+  const due = state.customers.filter(c => { const s = statusOf(c); return s === 'due' || s === 'overdue'; }).length;
+  const ws = wonSum();
+  const parts = [];
+  if (ws.usd > 0 || (!ws.cny && !ws.usd)) parts.push(fmtMoney(ws.usd, 'USD'));
+  if (ws.cny > 0) parts.push(fmtMoney(ws.cny, 'CNY'));
+  $('statsRow').innerHTML =
+    '<div class="stat"><div class="num">' + total + '</div><div class="lbl">客户总数</div></div>' +
+    '<div class="stat"><div class="num">' + active + '</div><div class="lbl">未成交（跟进中）</div></div>' +
+    '<div class="stat"><div class="num">' + won + '</div><div class="lbl">已成交</div></div>' +
+    '<div class="stat"><div class="num">' + due + '</div><div class="lbl">待跟进 / 已逾期</div></div>' +
+    '<div class="stat" style="grid-column:span 4;border-left-color:#2e6e4a"><div class="num" style="font-size:22px">' + esc(parts.join('  +  ')) + '</div><div class="lbl">已成交金额合计（' + ws.n + ' 个成交客户）</div></div>';
+}
+
+/* ================= 节日 =================
+   每个节日写明国家；颜色按国家区分（不同国家 hue 不同），不再使用图例 */
+const COUNTRY_HUE = { CN: 0, MX: 25, IN: 45, AU: 70, NZ: 100, BR: 130, NL: 160, US: 195, RU: 220, FR: 245, DE: 265, UK: 285, IT: 305, ES: 330 };
+const COUNTRY_KEY_NAME = { CN: '中国', RU: '俄罗斯', BR: '巴西', IN: '印度', UK: '英国', US: '美国', MX: '墨西哥', FR: '法国', DE: '德国', IT: '意大利', ES: '西班牙', NL: '荷兰', AU: '澳大利亚', NZ: '新西兰' };
+const CKEY_NAME = COUNTRY_KEY_NAME;
+/* [日期, 节日, 国家, 客户匹配 key（多个用 | 分隔；* 表示全部客户；空表示不参与统计）] */
+const HOL_FIXED = [
+  ['01-01', '元旦', '全球', '*'],
+  ['01-06', '主显节', '西班牙', 'ES'],
+  ['01-07', '东正教圣诞节', '俄罗斯', 'RU'],
+  ['01-26', '共和国日', '印度', 'IN'],
+  ['01-26', '澳大利亚日', '澳大利亚', 'AU'],
+  ['02-06', '怀唐伊日', '新西兰', 'NZ'],
+  ['02-23', '祖国保卫者日', '俄罗斯', 'RU'],
+  ['03-08', '妇女节', '多国', ''],
+  ['03-21', '贝尼托·华雷斯诞辰', '墨西哥', 'MX'],
+  ['04-25', '解放日', '意大利', 'IT'],
+  ['04-25', '澳新军团日', '澳/新', 'AU|NZ'],
+  ['04-27', '国王节', '荷兰', 'NL'],
+  ['04-30', '儿童节', '墨西哥', 'MX'],
+  ['05-01', '劳动节', '多国', ''],
+  ['05-03', '宪法日', '波兰', ''],
+  ['05-05', '五月五日节', '墨西哥', 'MX'],
+  ['05-05', '解放日', '荷兰', 'NL'],
+  ['05-08', '胜利日', '法国', 'FR'],
+  ['05-09', '胜利日', '俄罗斯', 'RU'],
+  ['06-02', '共和国日', '意大利', 'IT'],
+  ['06-12', '俄罗斯日', '俄罗斯', 'RU'],
+  ['07-04', '独立日', '美国', 'US'],
+  ['07-14', '国庆日', '法国', 'FR'],
+  ['08-15', '独立日', '印度', 'IN'],
+  ['08-15', '圣母升天节', '意/西', 'IT|ES'],
+  ['09-07', '独立日', '巴西', 'BR'],
+  ['09-16', '独立日', '墨西哥', 'MX'],
+  ['10-01', '国庆节', '中国', 'CN'],
+  ['10-02', '甘地诞辰', '印度', 'IN'],
+  ['10-03', '统一日', '德国', 'DE'],
+  ['10-12', '国庆日', '西班牙', 'ES'],
+  ['10-31', '万圣节', '欧美', ''],
+  ['11-02', '亡灵节', '墨西哥', 'MX'],
+  ['11-04', '民族团结日', '俄罗斯', 'RU'],
+  ['11-11', '退伍军人节', '美国', 'US'],
+  ['11-11', '停战纪念日', '法国', 'FR'],
+  ['11-11', '独立日', '波兰', ''],
+  ['11-15', '共和国日', '巴西', 'BR'],
+  ['11-20', '黑人意识日', '巴西', 'BR'],
+  ['12-01', '万寿菊节', '墨西哥', 'MX'],
+  ['12-06', '宪法日', '西班牙', 'ES'],
+  ['12-08', '圣母无染原罪节', '意/西', 'IT|ES'],
+  ['12-12', '瓜达卢佩圣母节', '墨西哥', 'MX'],
+  ['12-25', '圣诞节', '欧美等', 'US|UK|MX|FR|DE|IT|ES|NL|AU|NZ'],
+  ['12-26', '节礼日', '英/德等', 'UK|DE|AU|NZ'],
+  ['12-28', '愚人节', '墨西哥', 'MX']
+];
+// 农历 / 复活节 / 伊斯兰历 / 巴西狂欢节（每年日期不同，按年份录入；伊斯兰节日以当地公布为准，可能相差 1 天）
+const HOL_MOVE = {
+  2026: { cny: '02-17', qm: '04-05', dw: '06-19', ma: '09-25', fitr: '03-20', adha: '05-27', diwali: '11-08', holi: '03-04', carnival: '02-17' },
+  2027: { cny: '02-06', qm: '04-05', dw: '06-09', ma: '09-15', fitr: '03-09', adha: '05-16', diwali: '10-29', holi: '03-22', carnival: '02-09' },
+  2028: { cny: '01-26', qm: '04-04', dw: '05-28', ma: '10-03', fitr: '02-27', adha: '05-05', diwali: '10-17', holi: '03-11', carnival: '02-29' }
+};
+const holCache = {};
+/* 国家识别：把客户「国家」里写的各种中英文写法归到上面的 key */
+const COUNTRY_ALIAS = {
+  CN: ['中国', '中国大陆', '中华人民共和国', 'china', 'prc', 'chn', 'cn'],
+  RU: ['俄罗斯', '俄国', '俄罗斯联邦', 'russia', 'russian federation', 'rus', 'ru'],
+  BR: ['巴西', '巴西联邦共和国', 'brazil', 'brasil', 'bra', 'br'],
+  IN: ['印度', '印度共和国', 'india', 'ind', 'in'],
+  UK: ['英国', '英格兰', '苏格兰', '威尔士', '北爱尔兰', '大不列颠', '联合王国', 'uk', 'u.k.', 'united kingdom', 'great britain', 'britain', 'england', 'gbr', 'gb'],
+  US: ['美国', '美利坚', '美利坚合众国', 'usa', 'u.s.a.', 'u.s.', 'us', 'united states', 'united states of america', 'america'],
+  MX: ['墨西哥', '墨西哥合众国', 'mexico', 'méxico', 'mex', 'mx'],
+  FR: ['法国', '法兰西', 'france', 'fra', 'fr'],
+  DE: ['德国', '德意志', 'germany', 'deutschland', 'deu', 'de'],
+  IT: ['意大利', '義大利', 'italy', 'italia', 'ita', 'it'],
+  ES: ['西班牙', 'spain', 'españa', 'espana', 'esp', 'es'],
+  NL: ['荷兰', '尼德兰', 'netherlands', 'holland', 'nld', 'nl'],
+  AU: ['澳大利亚', '澳洲', 'australia', 'aus', 'au'],
+  NZ: ['新西兰', '紐西蘭', 'new zealand', 'nzl', 'nz']
+};
+let _aliasIndex = null;
+function aliasIndex() {
+  if (_aliasIndex) return _aliasIndex;
+  _aliasIndex = {};
+  Object.keys(COUNTRY_ALIAS).forEach(k => COUNTRY_ALIAS[k].forEach(a => { _aliasIndex[a] = k; }));
+  return _aliasIndex;
+}
+/* 返回 'CN' 这类 key；认不出返回 '' */
+function countryKey(country) {
+  let s = String(country || '').trim().toLowerCase().replace(/[·.,，。\s]/g, '');
+  if (!s) return '';
+  const idx = aliasIndex();
+  if (idx[s]) return idx[s];
+  // 包含式匹配：例如「美国纽约」「广东 中国」；用较长的别名优先，避免 in 这种短词误伤
+  const keys = Object.keys(idx).filter(a => a.length >= 2).sort((a, b) => b.length - a.length);
+  for (const a of keys) if (s.indexOf(a) >= 0) return idx[a];
+  return '';
+}
+/* 某节日涉及的客户：key 支持 'US|UK' 多国、'*' 全部客户，空表示不参与统计 */
+function keysOfHoliday(h) { return String(h.key || '').split('|').map(s => s.trim()).filter(Boolean); }
+function customersForHoliday(h) {
+  const keys = keysOfHoliday(h);
+  if (!keys.length) return [];
+  const all = state.customers;
+  if (keys.includes('*')) return all;
+  return all.filter(c => { const k = countryKey(c.country); return !!k && keys.includes(k); });
+}
+function easterDate(y) { // 西方复活节（公历算法）
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+function nthWeekday(y, month, weekday, n) { // n=-1 表示最后一个
+  if (n > 0) {
+    const first = new Date(y, month - 1, 1);
+    const offset = (weekday - first.getDay() + 7) % 7;
+    return new Date(y, month - 1, 1 + offset + (n - 1) * 7);
+  }
+  const last = new Date(y, month, 0);
+  const back = (last.getDay() - weekday + 7) % 7;
+  return new Date(y, month - 1, last.getDate() - back);
+}
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+/* 节日 -> 颜色：由 key 中第一个可识别的国家取 hue；没有 key 的用中性色 */
+function holHue(h) {
+  const keys = keysOfHoliday(h);
+  for (const k of keys) if (COUNTRY_HUE[k] != null) return COUNTRY_HUE[k];
+  return null;
+}
+/* 节日小标签（统一由这里生成，日历格子 / 当日弹窗共用） */
+function holChipHtml(h, withCount) {
+  const hue = holHue(h);
+  const n = withCount && keysOfHoliday(h).length ? customersForHoliday(h).length : 0;
+  const style = hue == null ? '' : ('--h:' + hue + ';');
+  const title = h.country + ' · ' + h.name + (n ? '（' + n + ' 位客户）' : '');
+  return '<div class="hol' + (hue == null ? ' plain' : '') + '" style="' + style + '" title="' + esc(title) + '">' +
+    '<span class="hol-c">' + esc(h.country) + '</span>' + esc(h.name) +
+    (n ? '<span class="hol-n">' + n + '</span>' : '') + '</div>';
+}
+function holidaysOfYear(y) {
+  if (holCache[y]) return holCache[y];
+  const map = {};
+  const put = (ds, name, country, key) => { (map[ds] = map[ds] || []).push({ name, country, key: key || '' }); };
+  HOL_FIXED.forEach(h => put(y + '-' + h[0], h[1], h[2], h[3]));
+  const e = easterDate(y);
+  put(dateStr(addDays(e, -2)), '耶稣受难日', '英/德等', 'UK|DE|US|MX|BR|FR|ES|IT|AU|NZ');
+  put(dateStr(e), '复活节', '欧美等', 'UK|DE|US|MX|BR|FR|ES|IT|AU|NZ');
+  put(dateStr(addDays(e, 1)), '复活节星期一', '英/德等', 'UK|DE|IT|AU|NZ|FR');
+  put(dateStr(addDays(e, 60)), '基督圣体节', '巴西|德国', 'BR|DE');
+  // 英国 bank holiday
+  put(dateStr(nthWeekday(y, 5, 1, 1)), '五月初银行假日', '英国', 'UK');
+  put(dateStr(nthWeekday(y, 5, 1, -1)), '春季银行假日', '英国', 'UK');
+  put(dateStr(nthWeekday(y, 8, 1, -1)), '夏季银行假日', '英国', 'UK');
+  // 美国
+  put(dateStr(nthWeekday(y, 1, 1, 3)), '马丁·路德·金日', '美国', 'US');
+  put(dateStr(nthWeekday(y, 2, 1, 3)), '总统日', '美国', 'US');
+  put(dateStr(nthWeekday(y, 5, 0, 2)), '母亲节', '美国等', 'US|AU|NZ|IT|ES');
+  put(dateStr(nthWeekday(y, 5, 1, -1)), '阵亡将士纪念日', '美国', 'US');
+  put(dateStr(nthWeekday(y, 6, 0, 3)), '父亲节', '美国等', 'US|UK|MX|FR|IT|ES|NL');
+  put(dateStr(nthWeekday(y, 9, 1, 1)), '劳动节', '美国', 'US');
+  put(dateStr(nthWeekday(y, 10, 1, 2)), '哥伦布日', '美国', 'US');
+  const tg = nthWeekday(y, 11, 4, 4);
+  put(dateStr(tg), '感恩节', '美国', 'US');
+  put(dateStr(addDays(tg, 1)), '黑色星期五', '美国', 'US');
+  put(dateStr(addDays(tg, 4)), '网络星期一', '美国', 'US');
+  const L = HOL_MOVE[y];
+  if (L) {
+    const cny = parseDateStr(y + '-' + L.cny);
+    put(dateStr(addDays(cny, -1)), '除夕', '中国', 'CN');
+    put(dateStr(cny), '春节', '中国', 'CN');
+    put(dateStr(addDays(cny, 14)), '元宵节', '中国', 'CN');
+    put(y + '-' + L.qm, '清明节', '中国', 'CN');
+    put(y + '-' + L.dw, '端午节', '中国', 'CN');
+    put(y + '-' + L.ma, '中秋节', '中国', 'CN');
+    put(y + '-' + L.fitr, '开斋节', '伊斯兰国家', '');
+    put(y + '-' + L.adha, '宰牲节', '伊斯兰国家', '');
+    put(y + '-' + L.diwali, '排灯节', '印度', 'IN');
+    put(y + '-' + L.holi, '洒红节', '印度', 'IN');
+    const car = parseDateStr(y + '-' + L.carnival);
+    put(dateStr(addDays(car, -1)), '狂欢节星期一', '巴西', 'BR');
+    put(dateStr(car), '狂欢节', '巴西', 'BR');
+  }
+  // 同一天多个节日：按 hue 排序，避免颜色跳来跳去
+  Object.keys(map).forEach(ds => map[ds].sort((a, b) => {
+    const ha = holHue(a), hb = holHue(b);
+    return (ha == null ? 999 : ha) - (hb == null ? 999 : hb);
+  }));
+  holCache[y] = map;
+  return map;
+}
+function holidaysOn(ds) { const y = Number(ds.slice(0, 4)); return holidaysOfYear(y)[ds] || []; }
+
+/* ================= 渲染：日历 ================= */
+function schedulesOn(dateStr) { return state.schedules.filter(s => s.date === dateStr); }
+function customersFollowOn(dateStr) { return state.customers.filter(c => c.stage !== 'won' && followTimeOf(c).slice(0, 10) === dateStr); }
+
+/* 某个节日涉及的客户按国家分组，返回 [{key,name,list}] */
+function holidayGroups(h) {
+  const map = {};
+  customersForHoliday(h).forEach(c => {
+    const k = countryKey(c.country) || 'NA';
+    (map[k] = map[k] || []).push(c);
+  });
+  return Object.keys(map).map(k => ({ key: k, name: COUNTRY_KEY_NAME[k] || '未填国家', list: map[k] }))
+    .sort((a, b) => b.list.length - a.list.length);
+}
+/* 未来 n 天内、涉及客户的节日 */
+function upcomingHolidays(n) {
+  const out = [];
+  const today = new Date();
+  for (let i = 0; i <= n; i++) {
+    const d = addDays(today, i);
+    const ds = dateStr(d);
+    holidaysOn(ds).forEach(h => {
+      if (!keysOfHoliday(h).length) return;
+      const groups = holidayGroups(h);
+      if (!groups.length) return;
+      out.push({ date: ds, days: i, name: h.name, country: h.country, key: h.key, groups, total: groups.reduce((s, g) => s + g.list.length, 0) });
+    });
+  }
+  return out;
+}
+function renderHolBanner() {
+  const el = $('holBanner');
+  if (!el) return;
+  const list = upcomingHolidays(7);
+  if (!list.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const html = list.map((h, idx) => {
+    const parts = h.groups.map(g => g.name + ' ' + g.list.length + ' 位').join('、');
+    const when = h.days === 0 ? '就是今天' : ('还有 ' + h.days + ' 天');
+    return '<div class="hb-row" style="' + (idx ? 'margin-top:6px;padding-top:6px;border-top:1px dashed #e0cf9f' : '') + ';display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">' +
+      '<span>★ <b>' + esc(h.country) + ' · ' + esc(h.name) + '</b> ' + when + ' · ' + esc(parts) + '客户，可发节日问候</span>' +
+      '<button class="btn sm primary" type="button" data-hol-view="' + esc(h.date) + '|' + esc(h.name) + '">查看联系人</button>' +
+      '</div>';
+  }).join('');
+  el.style.display = '';
+  el.innerHTML = html;
+}
+function openHolContacts(date, name) {
+  const hs = holidaysOn(date).filter(x => x.name === name);
+  const h = hs[0] || { name, key: '', cat: 'intl', country: '' };
+  const groups = holidayGroups(h);
+  let html = '<div class="hm-title">' + esc(h.country ? h.country + ' · ' : '') + esc(h.name) + ' · ' + esc(date) + '</div>';
+  if (!groups.length) html += '<div class="muted">还没有匹配到客户。</div>';
+  groups.forEach(g => {
+    html += '<div class="hm-gtitle" style="font-size:12px;color:#6b7280;margin:8px 0 4px">' + esc(g.name) + '（' + g.list.length + ' 位）</div>';
+    g.list.forEach(c => {
+      html += '<div class="hm-item" data-open-cust="' + c.id + '"><span class="hm-name">' + esc(c.name) + '</span>' +
+        '<span class="hm-sub">' + esc(c.contact || '') + (c.phone ? ' · ' + esc(c.phone) : '') + '</span><span class="hm-go">查看 ›</span></div>';
+    });
+  });
+  const total = state.customers.length;
+  const matched = groups.reduce((s, g) => s + g.list.length, 0);
+  if (total > matched) html += '<div class="hm-note">另有 ' + (total - matched) + ' 位客户未填写国家或国家不在本次匹配范围内，未列入名单。</div>';
+  $('mHolBody').innerHTML = html;
+  openModal('mHol');
+}
+
+/* 某个客户在一个月里「完成过的事情」：已完成的行程、已跟进的客户、已成交的客户 */
+function monthDoneOn(ds) {
+  const out = [];
+  state.schedules.filter(s => s.date === ds && s.done).forEach(s => out.push({ type: 'sch', text: s.text || '行程' }));
+  state.customers.forEach(c => {
+    if (c.records && c.records.some(r => String(r.time || '').slice(0, 10) === ds)) out.push({ type: 'follow', text: '已跟进 ' + c.name, id: c.id });
+    if (c.stage === 'won' && (c.wonDate || '') === ds) out.push({ type: 'won', text: '成交 ' + c.name + ' ' + fmtMoney(c.wonAmount, c.wonCurrency), id: c.id });
+  });
+  return out;
+}
+function renderCalendar() {
+  $('calTitle').textContent = calYear + '年' + (calMonth + 1) + '月';
+  const todo = ui.calMode === 'todo';
+  document.querySelectorAll('#calModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.calmode === ui.calMode));
+  const first = new Date(calYear, calMonth, 1);
+  const offset = (first.getDay() + 6) % 7; // 周一为一周第一天
+  const start = new Date(calYear, calMonth, 1 - offset);
+  const td = todayStr();
+  let html = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const ds = dateStr(d);
+    const other = d.getMonth() !== calMonth;
+    const hs = todo ? [] : holidaysOn(ds);
+    const cls = 'cal-cell' + (other ? ' other' : '') + (ds === td ? ' today' : '') + (hs.length ? ' holiday' : '');
+    let inner = '<div class="cal-daynum">' + d.getDate() + '</div>';
+    /* 每格至少放下 6 项，全部显示、带 1. 2. 序号，不折叠不隐藏 */
+    const items = [];
+    if (todo) {
+      const ss = schedulesOn(ds);
+      const pendingSch = ss.filter(s => !s.done), doneSch = ss.filter(s => s.done);
+      const cf = customersFollowOn(ds);
+      const cfDone = cf.filter(c => (c.records || []).some(r => String(r.time || '').slice(0, 10) === ds));
+      const cfPend = cf.filter(c => !cfDone.includes(c));
+      const wonList = state.customers.filter(c => c.stage === 'won' && c.wonDate === ds);
+      pendingSch.forEach(s => items.push('<div class="tk-item tk-do" data-sch-toggle="' + s.id + '" title="点一下标记为已完成：' + esc(s.text) + '"><span class="cnum"></span>' + esc(s.text || '（未填写）') + '</div>'));
+      cfPend.forEach(c => items.push('<div class="tk-item tk-fol" data-follow-cust="' + c.id + '" title="点一下记录一次跟进：' + esc(c.name) + '"><span class="cnum"></span>跟进：' + esc(c.name) + '</div>'));
+      doneSch.forEach(s => items.push('<div class="tk-item tk-done"><span class="cnum"></span>' + esc(s.text || '（未填写）') + '</div>'));
+      cfDone.forEach(c => items.push('<div class="tk-item tk-done"><span class="cnum"></span>跟进：' + esc(c.name) + '</div>'));
+      wonList.forEach(c => items.push('<div class="tk-item tk-won" data-open-cust="' + c.id + '" title="已成交客户，点一下查看详情"><span class="cnum"></span>成交：' + esc(c.name) + ' ' + esc(fmtMoney(c.wonAmount, c.wonCurrency)) + '</div>'));
+      items.forEach((x, i) => { inner += x.replace('<span class="cnum"></span>', '<span class="cnum">' + (i + 1) + '.</span>'); });
+    } else {
+      hs.forEach(h => items.push(holChipHtml(h, true)));
+      const ss = schedulesOn(ds);
+      ss.forEach(s => items.push('<div class="sch' + (s.done ? ' done' : '') + '" data-sch-toggle="' + s.id + '" title="' + (s.done ? '已完成，点一下取消' : '点一下标记为已完成') + '：' + esc(s.text) + '">' + (s.done ? '✓ ' : '') + esc(s.text || '（未填写）') + '</div>'));
+      const cf = customersFollowOn(ds);
+      cf.forEach(c => items.push('<div class="cal-follow" title="待跟进客户" data-follow-cust="' + c.id + '">跟进：' + esc(c.name) + '</div>'));
+      items.forEach((x, i) => { inner += x.replace(/(title="[^"]*">)/, '$1<span class="cnum">' + (i + 1) + '.</span>').replace('class="sch', 'class="sch cnum-wrap'); });
+    }
+    html += '<div class="' + cls + '" data-date="' + ds + '" data-other="' + (other ? '1' : '0') + '">' + inner + '</div>';
+  }
+  $('calGrid').innerHTML = html;
+  renderHolBanner();
+}
+function setCalMode(mode) {
+  ui.calMode = mode === 'todo' ? 'todo' : 'cal';
+  saveView();
+  renderCalendar();
+}
+function shiftMonth(delta) {
+  const d = new Date(calYear, calMonth + delta, 1);
+  calYear = d.getFullYear(); calMonth = d.getMonth();
+  renderCalendar();
+}
+function gotoToday() { const d = new Date(); calYear = d.getFullYear(); calMonth = d.getMonth(); renderCalendar(); }
+
+function openDay(ds) {
+  dayKey = ds;
+  renderDayModal();
+  openModal('mDay');
+}
+function renderDayModal() {
+  const d = parseDateStr(dayKey);
+  $('mDayTitle').textContent = dayKey + '（周' + '日一二三四五六'[d.getDay()] + '）行程';
+  let html = '';
+  const hs = holidaysOn(dayKey);
+  if (hs.length) {
+    html += '<div class="day-hol"><b>节日：</b>' + hs.map(h => '<div class="day-holrow">' + holChipHtml(h, true) + '</div>').join('') + '</div>';
+  }
+  const cf = customersFollowOn(dayKey);
+  if (cf.length) {
+    html += '<div class="day-follow"><b>这天需要跟进的客户：</b>' + cf.map(c => '<div class="df-item" data-open-cust="' + c.id + '">· ' + esc(c.name) + ' — ' + esc(c.latest || '（暂无最新情况）') + '</div>').join('') + '</div>';
+  }
+  const ss = schedulesOn(dayKey);
+  html += '<div class="hint">当日行程（只记日期，不记具体时间）：</div>';
+  if (!ss.length) html += '<div class="muted" style="padding:10px 0">还没有行程，在下面添加。</div>';
+  ss.forEach(s => {
+    html += '<div class="day-item"><label class="done-box" title="勾选表示已完成"><input type="checkbox" data-done-sch="' + s.id + '"' + (s.done ? ' checked' : '') + '>完成</label>' +
+      '<input type="text" class="' + (s.done ? 'is-done' : '') + '" data-sch-id="' + s.id + '" value="' + esc(s.text) + '" placeholder="行程内容">' +
+      '<button class="btn sm danger" data-del-sch="' + s.id + '">删除</button></div>';
+  });
+  html += '<div class="day-add"><input type="text" id="newSchText" placeholder="输入新行程，例如：给 A 客户寄样品"><button class="btn primary" id="addSchBtn">添加</button></div>';
+  $('mDayBody').innerHTML = html;
+}
+function addSchedule() {
+  const inp = $('newSchText');
+  const text = (inp.value || '').trim();
+  if (!text) { toast('请输入行程内容'); inp.focus(); return; }
+  state.schedules.push({ id: uid(), date: dayKey, text });
+  save();
+  renderDayModal();
+  renderAll();
+  const ni = $('newSchText'); if (ni) ni.focus();
+}
+function updateSchedule(id, text) {
+  const s = state.schedules.find(x => x.id === id);
+  if (!s) return;
+  s.text = text;
+  save();
+  renderAll();
+}
+function toggleScheduleDone(id, val) {
+  const s = state.schedules.find(x => x.id === id);
+  if (!s) return;
+  s.done = (typeof val === 'boolean') ? val : !s.done;
+  save();
+  if ($('mDay').classList.contains('open')) renderDayModal();
+  renderAll();
+  toast(s.done ? '已标记完成' : '已取消完成');
+}
+function deleteSchedule(id) {
+  markTombstone('sch', id);
+  state.schedules = state.schedules.filter(x => x.id !== id);
+  save();
+  renderDayModal();
+  renderAll();
+}
+
+/* ================= 渲染：客户列表 ================= */
+function visibleCustomers() {
+  const kw = (ui.search || '').trim().toLowerCase();
+  const list = state.customers.filter(c => {
+    const st = statusOf(c);
+    if (ui.filter === 'active' && !(c.stage !== 'won')) return false;
+    if (ui.filter === 'won' && c.stage !== 'won') return false;
+    if (ui.filter === 'due' && st !== 'due') return false;
+    if (ui.filter === 'overdue' && st !== 'overdue') return false;
+    if (ui.filter === 'key' && c.tier !== 'key') return false;
+    if (ui.filter === 'normal' && c.tier === 'key') return false;
+    if (!kw) return true;
+    const hay = [c.name, c.contact, c.country, c.phone, c.email, c.source, c.latest, c.memo].concat(prodNames(c)).join(' ').toLowerCase();
+    return hay.includes(kw);
+  });
+  if (ui.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+  else if (ui.sort === 'follow') list.sort((a, b) => {
+    const ta = followTimeOf(a) || '9999', tb = followTimeOf(b) || '9999';
+    return ta.localeCompare(tb);
+  });
+  else list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  return list;
+}
+
+function badgeHtml(c) {
+  const st = statusOf(c);
+  const stale = isStale(c);
+  return '<span class="badge ' + st + '">' + (stale ? '超 1 个月未跟进' : STATUS_LABEL[st]) + '</span>' + (c.tier === 'key' ? ' <span class="badge tier-key" title="重点客户">★ 重点</span>' : '');
+}
+function wonAmountHtml(c) {
+  return '<span class="won-amt">' + fmtMoney(c.wonAmount, c.wonCurrency) + '</span>';
+}
+function latestText(c) { return c.latest && c.latest.trim() ? c.latest.trim() : '—'; }
+function followDateText(c) {
+  if (c.stage === 'won') return '—';
+  const t = followTimeOf(c);
+  if (!t) return '—';
+  const cy = cycleNextOf(c);
+  const which = (cy && cy === t) ? CYCLE_LABEL[c.cycle] : '每月一次';
+  return fmtDateCN(t) + '（' + which + '）';
+}
+
+function tableHtml(list) {
+  const mini = ui.zoom === 'mini';
+  let h = '<div class="tablewrap"><table class="tgrid' + (mini ? ' mini' : '') + '">';
+  h += '<thead><tr>' +
+    '<th class="c-name">' + (mini ? '客户名称 / 最近情况' : '客户名称') + '</th>' +
+    '<th class="c-latest">最近情况</th>' +
+    (mini ? '' :
+      '<th>联系人</th><th>国家</th><th>电话</th><th>邮箱</th><th>来源</th><th>报价时间</th>' +
+      '<th>产品</th><th>合同金额</th><th>级别</th><th>状态</th><th>下次跟进 / 提醒</th><th class="c-act">操作</th>') +
+    '</tr></thead><tbody>';
+  list.forEach(c => {
+    const st = statusOf(c);
+    h += '<tr class="' + (c.stage === 'won' ? 'won' : '') + (isStale(c) ? ' stale' : '') + '" data-id="' + c.id + '">';
+    if (mini) {
+      h += '<td class="c-name">' + esc(c.name) + (c.stage === 'won' ? ' <span class="badge won">已成交</span>' : '') + '</td>' +
+           '<td class="c-latest">' + esc(latestText(c)) + '</td>';
+    } else {
+      h += '<td class="c-name">' + esc(c.name) + '</td>' +
+        '<td class="c-latest">' + esc(latestText(c)) + '</td>' +
+        '<td>' + esc(c.contact || '—') + '</td>' +
+        '<td>' + esc(c.country || '—') + '</td>' +
+        '<td>' + esc(c.phone || '—') + '</td>' +
+        '<td>' + esc(c.email || '—') + '</td>' +
+        '<td>' + esc(c.source || '—') + '</td>' +
+        '<td>' + (c.quoteDate ? fmtDateCN(c.quoteDate) : '—') + '</td>' +
+        '<td class="c-prod">' + esc(prodText(c, 40)) + '</td>' +
+        '<td>' + (c.stage === 'won'
+          ? wonAmountHtml(c)
+          : (prodList(c).some(p => prodAmtOf(p) > 0)
+              ? contractLabel(c) + ' <span class="hint">(' + curSummary(c) + ')</span>'
+              : '—')) + '</td>' +
+        '<td class="c-tier">' + (c.tier === 'key' ? '<span class="tier-chip key">★ 重点</span>' : '<span class="tier-chip">一般</span>') + '</td>' +
+        '<td>' + badgeHtml(c) + '</td>' +
+        '<td class="c-follow">' + esc(followDateText(c)) + '</td>' +
+        '<td class="c-act">' + (c.stage === 'won'
+          ? '<button class="btn sm" data-toggle-won="' + c.id + '">恢复跟进</button>'
+          : '<button class="btn sm green" data-won="' + c.id + '">转入已成交</button>') + '</td>';
+    }
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+  return h;
+}
+
+function cardHtml(list) {
+  const mini = ui.zoom === 'mini';
+  if (mini) {
+    return '<div class="cards">' + list.map(c =>
+      '<div class="card' + (c.stage === 'won' ? ' won' : '') + (isStale(c) ? ' stale' : '') + '" data-id="' + c.id + '">' +
+      '<div class="card-top"><div class="card-name">' + esc(c.name) + '</div>' + badgeHtml(c) + '</div>' +
+      '<div class="card-row"><span class="k">最近情况</span><span class="v">' + esc(latestText(c)) + '</span></div>' +
+      '</div>').join('') + '</div>';
+  }
+  return '<div class="cards">' + list.map(c => {
+    const rows = [];
+    rows.push(['联系人', esc(c.contact || '—')]);
+    rows.push(['国家', esc(c.country || '—')]);
+    rows.push(['电话', esc(c.phone || '—')]);
+    rows.push(['来源', esc(c.source || '—')]);
+    rows.push(['报价时间', c.quoteDate ? fmtDateCN(c.quoteDate) : '—']);
+    rows.push(['产品', esc(prodText(c))]);
+    if (c.stage === 'won') rows.push(['成交金额', wonAmountHtml(c)]);
+    else rows.push(['合同金额', esc(contractLabel(c))]);
+    rows.push(['客户级别', c.tier === 'key' ? '<span class="tier-chip key">★ 重点客户</span>' : '<span class="tier-chip">一般客户</span>']);
+    rows.push(['下次跟进', esc(followDateText(c))]);
+    rows.push(['最近情况', esc(latestText(c))]);
+    return '<div class="card' + (c.stage === 'won' ? ' won' : '') + (isStale(c) ? ' stale' : '') + '" data-id="' + c.id + '">' +
+      '<div class="card-top"><div class="card-name">' + esc(c.name) + '</div>' + badgeHtml(c) + '</div>' +
+      rows.map(r => '<div class="card-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join('') +
+      '</div>';
+  }).join('') + '</div>';
+}
+
+function renderList() {
+  const list = visibleCustomers();
+  const area = $('listArea');
+  if (!state.customers.length) {
+    area.innerHTML = '<div class="empty"><div style="font-size:15px;margin-bottom:8px">还没有客户</div>点右上角「+ 新增客户」开始记录，或先点「导出备份」了解备份格式。</div>';
+    return;
+  }
+  if (!list.length) { area.innerHTML = '<div class="empty">没有符合当前筛选条件的客户。</div>'; return; }
+  area.innerHTML = ui.view === 'table' ? tableHtml(list) : cardHtml(list);
+}
+
+/* ================= 渲染：抽屉（客户详情） ================= */
+function openDrawer(id) {
+  drawerId = id;
+  renderDrawer();
+  $('drawer').classList.add('open');
+  $('drawerMask').classList.add('open');
+}
+function closeDrawer() {
+  drawerId = null;
+  $('drawer').classList.remove('open');
+  $('drawerMask').classList.remove('open');
+}
+function renderDrawer() {
+  const c = drawerId ? getCust(drawerId) : null;
+  if (!c) { closeDrawer(); return; }
+  $('dName').textContent = c.name;
+  $('dBadges').innerHTML = badgeHtml(c) + ' <span class="hint" style="margin-left:6px">提醒：' + esc(followText(c)) + '</span>';
+
+  const kv = (k, v) => '<div class="kv-row"><div class="k">' + k + '</div><div class="v">' + (v || '—') + '</div></div>';
+  let h = '';
+  /* 客户级别：详情里直接勾选（重点客户 / 一般客户） */
+  h += '<div class="d-sec"><div class="d-title">客户级别</div>' +
+    '<label class="tier-toggle' + (c.tier === 'key' ? ' on' : '') + '"><input type="checkbox" id="dTierKey" data-tier-cust="' + c.id + '"' + (c.tier === 'key' ? ' checked' : '') + '>' +
+    '<span class="tier-star">★</span><span>重点客户</span><span class="hint" style="margin-left:auto">' + (c.tier === 'key' ? '已勾选：客户列表可一键筛选「重点客户」' : '勾上即为重点客户；不勾为一般客户') + '</span></label>' +
+    '<div class="hint" style="margin-top:6px">跟进提醒：每月一次强制提醒（所有客户相同）；3/7/15 天是额外的手动快速提醒。</div></div>';
+  if (c.stage === 'won') {
+    h += '<div class="d-won"><div class="d-title" style="color:#166534">已成交</div><div class="kv">' +
+      kv('成交金额', '<b class="won-amt" style="font-size:18px">' + fmtMoney(c.wonAmount, c.wonCurrency) + '</b>') +
+      kv('成交日期', c.wonDate ? fmtDateCN(c.wonDate) : '—') +
+      '</div></div>';
+  }
+  h += '<div class="d-sec"><div class="d-title">跟进提醒</div><div class="kv">' +
+    kv('下一次', esc(followText(c))) +
+    kv('每月一次', '强制提醒，不能关闭' + (isStale(c) ? '；<b style="color:#b03a30">已超过 1 个月未跟进</b>' : '')) +
+    kv('快速提醒', c.cycle ? CYCLE_LABEL[c.cycle] + '（手动，可在「编辑」里调整或去掉）' : '未设置（只按每月提醒）') +
+    '</div></div>';
+  h += '<div class="d-sec"><div class="d-title">客户信息</div><div class="kv">' +
+    kv('联系人', esc(c.contact)) + kv('国家', esc(c.country)) + kv('电话', esc(c.phone)) +
+    kv('邮箱', esc(c.email)) + kv('客户来源', esc(c.source)) +
+    kv('报价时间', c.quoteDate ? fmtDateCN(c.quoteDate) : '—') +
+    kv('金额币种', curOf(c) + '（' + curSym(curOf(c)) + ' ' + CUR_META[curOf(c)].name + '）') +
+    '</div></div>';
+
+  h += '<div class="d-sec"><div class="d-title">最新情况</div><div style="white-space:pre-wrap">' + esc(c.latest || '—') + '</div></div>';
+  h += '<div class="d-sec"><div class="d-title">补充信息</div><div style="white-space:pre-wrap">' + esc(c.memo || '—') + '</div></div>';
+
+  // 产品明细
+  h += '<div class="d-sec"><div class="d-title">产品明细（' + prodList(c).length + ' 项）</div>';
+  if (!prodList(c).length) h += '<div class="muted">暂无产品</div>';
+  else {
+    h += '<table class="dtable"><thead><tr><th>产品</th><th>数量</th><th>材质</th><th>合同金额</th><th>备注</th><th>HS</th></tr></thead><tbody>';
+    prodList(c).forEach(p => {
+      h += '<tr><td>' + esc(p.product || '—') + '</td><td>' + esc(p.qty || '—') + '</td><td>' + esc(p.material || '—') + '</td>' +
+        '<td>' + (parseAmount(p.amount) == null ? '—' : fmtMoney(p.amount, p.cur || curOf(c))) + '</td>' +
+        '<td>' + esc(p.note || '—') + '</td><td>' + esc(p.hs || '—') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    const ts = contractTotals(c);
+    if (ts.length) h += '<div class="d-total">合同金额合计：<b>' + ts.map(t => fmtMoney(t.sum, t.cur)).join(' / ') + '</b></div>';
+    else h += '<div class="d-total muted">暂未填写合同金额</div>';
+  }
+  h += '</div>';
+
+  // 跟进记录
+  h += '<div class="d-sec"><div class="d-title">跟进记录（' + c.records.length + ' 条）</div>';
+  if (!c.records.length) h += '<div class="muted">暂无记录，点下方「标记已跟进」可记录一次跟进。</div>';
+  else h += c.records.slice().reverse().map(r => '<div class="rec"><span class="rec-time">' + esc(r.time) + '</span><span>' + esc(r.text || '（无说明）') + '</span></div>').join('');
+  h += '</div>';
+
+  $('dBody').innerHTML = h;
+
+  let f = '';
+  if (c.stage === 'won') {
+    f += '<button class="btn" data-d-edit="' + c.id + '">编辑</button>';
+    f += '<button class="btn" data-d-toggle-won="' + c.id + '">恢复为跟进中</button>';
+  } else {
+    f += '<button class="btn primary" data-d-follow="' + c.id + '">标记已跟进</button>';
+    f += '<button class="btn green" data-d-won="' + c.id + '">转入已成交</button>';
+    f += '<button class="btn" data-d-edit="' + c.id + '">编辑</button>';
+  }
+  f += '<button class="btn danger" data-d-del="' + c.id + '" style="margin-left:auto">删除客户</button>';
+  $('dFoot').innerHTML = f;
+}
+
+/* ================= 客户弹窗 ================= */
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+
+function setFollowModeUI() {
+  /* 提醒：每月一次固定（所有客户）；3/7/15 天是手动加的快速提醒 */
+  const h = $('followHint');
+  if (h) h.textContent = '每月 1 次强制提醒（不可关闭）；选 3/7/15 天会在其间多提醒几次，不选就只按每月提醒。';
+  const sel = $('fFollowMode');
+  if (sel) { sel.disabled = false; sel.title = '可选：填了下方的周期会按这个周期先提醒'; }
+}
+function renderProducts() {
+  const box = $('prodList');
+  if (!prodDraft.length) { box.innerHTML = '<div class="muted" style="padding:8px 0">还没有产品，点「+ 添加产品」增加一栏（一个客户可以有多种产品）。</div>'; return; }
+  box.innerHTML = prodDraft.map((p, i) =>
+    '<div class="pitem" data-idx="' + i + '">' +
+      '<div class="pitem-head"><span>产品 ' + (i + 1) + '</span><button type="button" class="btn sm danger" data-del-prod="' + i + '">删除此产品</button></div>' +
+      '<div class="pgrid">' +
+        '<div class="field"><label>产品</label><input data-pf="product" value="' + esc(p.product) + '" placeholder="选填"></div>' +
+        '<div class="field"><label>数量</label><input data-pf="qty" value="' + esc(p.qty) + '" placeholder="选填"></div>' +
+        '<div class="field"><label>材质</label><input data-pf="material" value="' + esc(p.material) + '" placeholder="选填"></div>' +
+        '<div class="field"><label>合同金额（' + curSym(p.cur || 'USD') + '）</label><input data-pf="amount" inputmode="decimal" value="' + esc(p.amount) + '" placeholder="选填"></div>' +
+        '<div class="field span2"><label>备注</label><input data-pf="note" value="' + esc(p.note) + '" placeholder="选填"></div>' +
+        '<div class="field"><label>HS</label><input data-pf="hs" value="' + esc(p.hs) + '" placeholder="选填"></div>' +
+      '</div>' +
+    '</div>').join('');
+}
+function readProdDraftFromDom() {
+  document.querySelectorAll('#prodList .pitem').forEach(item => {
+    const idx = Number(item.dataset.idx);
+    if (!prodDraft[idx]) return;
+    item.querySelectorAll('[data-pf]').forEach(inp => {
+      const f = inp.dataset.pf;
+      if (f === 'amount') {
+        const n = parseAmount(inp.value);
+        prodDraft[idx].amount = (n == null) ? '' : n;
+      } else {
+        prodDraft[idx][f] = inp.value;
+      }
+    });
+  });
+}
+function openCustModal(id) {
+  editingId = id || null;
+  const c = id ? getCust(id) : null;
+  $('custModalTitle').textContent = c ? '编辑客户' : '新增客户';
+  $('fName').value = c ? c.name : '';
+  $('fContact').value = c ? c.contact : '';
+  $('fCountry').value = c ? c.country : '';
+  $('fPhone').value = c ? c.phone : '';
+  $('fEmail').value = c ? c.email : '';
+  $('fSource').value = c ? c.source : '';
+  $('fQuoteDate').value = c ? c.quoteDate : '';
+  $('fCurrency').value = c ? curOf(c) : 'USD';
+  $('fTier').value = c ? (c.tier === 'key' ? 'key' : 'normal') : 'normal';
+  $('fFollowMode').value = c ? (c.cycle && CYCLE_DAYS[c.cycle] ? c.cycle : 'm1') : 'm1';
+  $('fLatest').value = c ? c.latest : '';
+  $('fMemo').value = c ? c.memo : '';
+  const cur = c ? curOf(c) : 'USD';
+  prodDraft = c ? prodList(c).map(p => Object.assign({}, p, { cur: p.cur || cur })) : [];
+  // 新增时若用户第一句话就加了产品，默认币种跟随
+  if (!c) prodDraft = [];
+  setFollowModeUI();
+  renderProducts();
+  openModal('mCust');
+  setTimeout(() => $('fName').focus(), 50);
+}
+function saveCustModal() {
+  readProdDraftFromDom();
+  const name = ($('fName').value || '').trim();
+  if (!name) { toast('请填写客户名称'); $('fName').focus(); return; }
+  const cur = $('fCurrency').value === 'CNY' ? 'CNY' : 'USD';
+  const tier = $('fTier').value === 'key' ? 'key' : 'normal';
+  const cySel = $('fFollowMode').value; // m1 或 d3/d7/d15
+  const now = new Date().toISOString();
+  const today = todayStr();
+  const products = prodDraft.map(p => {
+    const amt = parseAmount(p.amount);
+    return {
+      id: p.id || ('p' + (prodSeq++)),
+      product: (p.product || '').trim(), qty: String(p.qty || '').trim(), material: (p.material || '').trim(),
+      amount: amt == null ? '' : amt, cur, note: (p.note || '').trim(), hs: (p.hs || '').trim()
+    };
+  });
+  let c = editingId ? getCust(editingId) : null;
+  if (c) {
+    c.name = name; c.contact = $('fContact').value.trim(); c.country = $('fCountry').value.trim();
+    c.phone = $('fPhone').value.trim(); c.email = $('fEmail').value.trim(); c.source = $('fSource').value.trim();
+    c.quoteDate = $('fQuoteDate').value; c.currency = cur; c.latest = $('fLatest').value.trim(); c.memo = $('fMemo').value.trim();
+    c.products = products;
+    c.tier = tier;
+    c.followMode = FOLLOW_FIXED;
+    const wasCycle = c.cycle;
+    c.cycle = cySel === 'm1' ? '' : cySel;
+    /* 每月一次（强制）：编辑时保留原定日期（不因改别的字段而跳期） */
+    if (!c.nextFollowAt || c.stage === 'won') c.nextFollowAt = addOneMonth(today);
+    if (c.cycle !== wasCycle) c.cycleNextAt = c.cycle ? nextCycleDate(today, CYCLE_DAYS[c.cycle]) : '';
+    c.reminded = '';
+    c.updatedAt = now;
+  } else {
+    c = normCustomer({
+      id: uid(), name, contact: $('fContact').value.trim(), country: $('fCountry').value.trim(),
+      phone: $('fPhone').value.trim(), email: $('fEmail').value.trim(), source: $('fSource').value.trim(),
+      quoteDate: $('fQuoteDate').value, currency: cur, latest: $('fLatest').value.trim(), memo: $('fMemo').value.trim(),
+      products, followMode: FOLLOW_FIXED, tier,
+      cycle: cySel === 'm1' ? '' : cySel,
+      cycleNextAt: cySel === 'm1' ? '' : nextCycleDate(today, CYCLE_DAYS[cySel]),
+      nextFollowAt: addOneMonth(today),
+      stage: 'active', createdAt: now, updatedAt: now
+    });
+    state.customers.push(c);
+  }
+  save();
+  closeModal('mCust');
+  toast('已保存');
+  renderAll();
+}
+
+/* ================= 成交 / 恢复 / 跟进 / 删除 ================= */
+function openWonModal(id) {
+  const c = getCust(id); if (!c) return;
+  wonTargetId = id;
+  $('wName').textContent = c.name;
+  $('wDate').value = todayStr();
+  $('wAmount').value = (c.stage === 'won' && c.wonAmount !== '' && c.wonAmount != null) ? c.wonAmount : '';
+  $('wCurrency').value = c.stage === 'won' ? c.wonCurrency : curOf(c);
+  openModal('mWon');
+  setTimeout(() => $('wAmount').focus(), 50);
+}
+function confirmWon() {
+  const c = getCust(wonTargetId); if (!c) return;
+  const amt = parseAmount($('wAmount').value);
+  if (amt == null || amt <= 0) { toast('请填写成交金额'); $('wAmount').focus(); return; }
+  c.stage = 'won';
+  c.wonAmount = amt;
+  c.wonCurrency = $('wCurrency').value === 'CNY' ? 'CNY' : 'USD';
+  c.wonDate = $('wDate').value || todayStr();
+  c.updatedAt = new Date().toISOString();
+  save();
+  closeModal('mWon');
+  toast('已转入已成交：' + fmtMoney(c.wonAmount, c.wonCurrency));
+  renderAll();
+  if (drawerId === c.id) renderDrawer();
+}
+function toggleWon(id) {
+  const c = getCust(id); if (!c) return;
+  if (c.stage === 'won') {
+    if (!confirm('把「' + c.name + '」恢复为跟进中？成交金额会保留但不再计入已成交。')) return;
+    c.stage = 'active';
+    c.updatedAt = new Date().toISOString();
+    save();
+    toast('已恢复为跟进中');
+    renderAll();
+    if (drawerId === id) renderDrawer();
+  } else openWonModal(id);
+}
+function openFollowModal(id) {
+  const c = getCust(id); if (!c) return;
+  followTargetId = id;
+  $('fName2').textContent = c.name;
+  $('fNote').value = '';
+  $('fHint').textContent = '确认后：写入一条跟进记录，并把下次提醒设为 ' + fmtDateCN(addOneMonth(todayStr())) + '（每月一次）' +
+    (c.cycle ? '；' + CYCLE_LABEL[c.cycle] + '提醒改为 ' + fmtDateCN(nextCycleDate(todayStr(), CYCLE_DAYS[c.cycle])) : '');
+  openModal('mFollow');
+  setTimeout(() => $('fNote').focus(), 50);
+}
+/* 标记一次跟进（固定每月一次：从今天起算下个月） */
+function markFollowDone(id, note) {
+  const c = getCust(id); if (!c) return;
+  const today = todayStr();
+  const text = String(note || '').trim();
+  c.records.push({ time: fmtNow(), text: text || '已跟进' });
+  if (text) c.latest = text;
+  c.lastFollowAt = today;
+  c.nextFollowAt = addOneMonth(today);
+  if (c.cycle) c.cycleNextAt = nextCycleDate(today, CYCLE_DAYS[c.cycle]);
+  c.reminded = '';
+  c.updatedAt = new Date().toISOString();
+  save();
+  renderAll();
+  if (drawerId === c.id) renderDrawer();
+}
+function confirmFollow() {
+  const c = getCust(followTargetId); if (!c) return;
+  markFollowDone(c.id, $('fNote').value || '');
+  closeModal('mFollow');
+  toast('已记录，下次提醒：' + followText(c));
+}
+function delCust(id) {
+  const c = getCust(id); if (!c) return;
+  if (!confirm('确定删除客户「' + c.name + '」？删除后无法恢复。')) return;
+  markTombstone('cust', id);
+  state.customers = state.customers.filter(x => x.id !== id);
+  save();
+  if (drawerId === id) closeDrawer();
+  toast('已删除');
+  renderAll();
+}
+
+/* ================= 提醒列表 + 系统通知 ================= */
+function openRemindModal() { renderRemindModal(); openModal('mRemind'); }
+function renderRemindModal() {
+  const list = dueCustomers();
+  const box = $('remindList');
+  if (!list.length) {
+    box.innerHTML = '<div class="muted" style="padding:10px 0">现在没有到期的跟进提醒。提醒会在下次跟进日期当天出现在这里和顶部「提醒」按钮上。</div>';
+    $('notifyBtn').style.display = 'none';
+    return;
+  }
+  $('notifyBtn').style.display = '';
+  box.innerHTML = list.map(c => {
+    const st = statusOf(c);
+    const t = followTimeOf(c);
+    const sub = st === 'overdue' ? ('已逾期 · 应跟进日期 ' + fmtDateCN(t)) : ('今天到期 · 每月跟进一次');
+    return '<div class="remind-item"><div class="ri-main"><div class="ri-name">' + esc(c.name) + ' <span class="badge ' + st + '">' + STATUS_LABEL[st] + '</span></div>' +
+      '<div class="ri-sub">' + sub + ' · 最近情况：' + esc(latestText(c)) + '</div></div>' +
+      '<button class="btn sm primary" data-r-follow="' + c.id + '">已跟进</button>' +
+      '<button class="btn sm" data-r-open="' + c.id + '">详情</button></div>';
+  }).join('');
+}
+function updateRemindBadge() {
+  const n = dueCustomers().length;
+  const el = $('remindCount');
+  el.textContent = n;
+  el.classList.toggle('zero', n === 0);
+}
+function notifySystem(c) {
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('客户跟进提醒', { body: c.name + ' 该跟进了（' + followText(c) + '）' });
+    }
+  } catch (e) { /* 忽略 */ }
+}
+function checkReminders(silent) {
+  updateRemindBadge();
+  const fresh = freshDue();
+  if (!fresh.length) return;
+  fresh.forEach(c => { c.reminded = followTimeOf(c) || ''; notifySystem(c); });
+  save();
+  updateRemindBadge();
+  if (!silent) {
+    toast('有 ' + fresh.length + ' 位客户到跟进时间了');
+  }
+  if ($('mRemind').classList.contains('open')) renderRemindModal();
+}
+function requestNotify() {
+  if (!('Notification' in window)) { toast('当前浏览器不支持系统通知，页面内的提醒卡片仍会显示'); return; }
+  if (Notification.permission === 'granted') { toast('系统通知已开启'); return; }
+  if (Notification.permission === 'denied') { toast('系统通知被禁止了，请在浏览器地址栏左侧的站点设置里允许通知'); return; }
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') toast('系统通知已开启'); else toast('未开启系统通知，页面内的提醒卡片仍会显示');
+  });
+}
+
+/* 把当前数据打包进网页文件：生成一份带数据的 HTML，换电脑拷过去打开就全在 */
+function buildSnapshotHtml() {
+  const data = { customers: state.customers, schedules: state.schedules, templates: state.templates, exportedAt: new Date().toISOString(), version: 3 };
+  /* 先复制一份干净的 DOM：不要把「打开着的弹窗/抽屉/提示条」和临时渲染结果带进文件 */
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll('.modal-mask.open,.drawer.open,.drawer-mask.open').forEach(el => el.classList.remove('open'));
+  clone.querySelectorAll('#toast').forEach(el => { el.classList.remove('show'); el.textContent = ''; });
+  const seedEl = clone.querySelector('#crmSeed');
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  if (seedEl) seedEl.textContent = json;
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+function downloadHtml() {
+  const html = buildSnapshotHtml();
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '客户跟进管理.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('已保存为网页文件（在下载文件夹里）；拷到别的电脑打开，数据都在里面');
+  return html;
+}
+
+/* ================= 导出 / 导入 ================= */
+function exportData() {
+  const payload = { app: '客户跟进管理', version: 2, exportedAt: new Date().toISOString(), customers: state.customers, schedules: state.schedules, templates: state.templates };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = url;
+  a.download = '客户数据备份_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('已导出备份文件（在浏览器的下载文件夹里）');
+}
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let raw;
+    try { raw = JSON.parse(reader.result); } catch (e) { toast('导入失败：文件不是有效的 JSON'); return; }
+    const customs = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.customers) ? raw.customers : null);
+    if (!customs) { toast('导入失败：文件里没有 customers 列表'); return; }
+    if (!confirm('导入会用文件中的 ' + customs.length + ' 位客户覆盖当前全部数据，确定吗？')) return;
+    const scheds = (raw && Array.isArray(raw.schedules)) ? raw.schedules : [];
+    state.customers = customs.map(normCustomer);
+    state.schedules = scheds.filter(s => s && s.date).map(s => ({ id: s.id || uid(), date: s.date, text: s.text || '', done: !!s.done }));
+    if (raw && raw.templates && Array.isArray(raw.templates.types)) {
+      state.templates = { types: raw.templates.types.slice(), items: Array.isArray(raw.templates.items) ? raw.templates.items : [] };
+    }
+    save();
+    closeDrawer();
+    renderAll();
+    toast('已导入 ' + state.customers.length + ' 位客户');
+  };
+  reader.onerror = () => toast('读取文件失败');
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ================= 模板管理 ================= */
+function tplTypeList() { return state.templates.types; }
+function loadTemplates() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY_TPL) || 'null'); } catch (e) { raw = null; }
+  if (raw && Array.isArray(raw.types)) {
+    state.templates = { types: raw.types.slice(), items: Array.isArray(raw.items) ? raw.items : [] };
+  } else {
+    state.templates = { types: TPL_TYPES_DEFAULT.slice(), items: [] };
+  }
+}
+function saveTemplates() {
+  try { localStorage.setItem(KEY_TPL, JSON.stringify(state.templates)); }
+  catch (e) { return false; }
+  if (typeof onLocalSave === 'function') onLocalSave();
+  return true;
+}
+function tplItemsOf(type) { return state.templates.items.filter(t => t.type === type); }
+function fmtSize(n) {
+  if (!n && n !== 0) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(2) + ' MB';
+}
+function tplExt(name) { const m = /\.([a-z0-9]+)$/i.exec(name || ''); return m ? m[1].toUpperCase() : 'FILE'; }
+function renderTemplates() {
+  const area = $('tplArea');
+  if (!area) return;
+  const types = tplTypeList();
+  let h = '<div class="tpl-sec">';
+  types.forEach(t => {
+    const items = tplItemsOf(t);
+    h += '<div class="tpl-type">' +
+      '<div class="tpl-type-head"><span class="tpl-type-name">' + esc(t) + '</span>' +
+      '<span class="tpl-type-cnt">' + (items.length ? items.length + ' 个模板' : '') + '</span>' +
+      '<span class="tpl-acts">' +
+      '<button class="tpl-link" data-tpl-rename="' + esc(t) + '" title="重命名这个类型">重命名</button>' +
+      '<button class="tpl-link danger" data-tpl-deltype="' + esc(t) + '" title="删除这个类型（连同里面的模板）">删除</button>' +
+      '<button class="tpl-link up" data-tpl-upload="' + esc(t) + '" title="上传模板文件（可一次选多个）">＋ 上传</button>' +
+      '</span></div>';
+    if (!items.length) {
+      h += '<div class="tpl-none" data-tpl-upload="' + esc(t) + '">还没有模板，点这里上传</div>';
+    } else {
+      h += '<div class="tpl-items">';
+      items.forEach(it => {
+        h += '<div class="tpl-row"><span class="tpl-ico">' + esc(tplExt(it.name)) + '</span>' +
+          '<div class="tpl-main"><span class="tpl-name">' + esc(it.name) + '</span>' +
+          '<span class="tpl-sub">' + esc(fmtSize(it.size)) + (it.addedAt ? ' · ' + esc(it.addedAt) : '') + '</span></div>' +
+          '<span class="tpl-acts">' +
+          '<button class="btn sm primary dl" data-tpl-download="' + esc(it.id) + '">下载</button>' +
+          '<button class="tpl-link" data-tpl-rename-item="' + esc(it.id) + '">改名</button>' +
+          '<button class="tpl-link danger" data-tpl-del="' + esc(it.id) + '">删除</button>' +
+          '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+  area.innerHTML = h;
+}
+let tplUploadType = '';
+function openTplUpload(type) { tplUploadType = type; $('tplFile').value = ''; $('tplFile').click(); }
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(new Error('读取失败：' + file.name));
+    fr.readAsDataURL(file);
+  });
+}
+function addTplFiles(type, files) {
+  if (!files || !files.length) return;
+  const list = Array.prototype.slice.call(files);
+  Promise.all(list.map(f => readFileAsDataUrl(f).then(data => ({ name: f.name, size: f.size, data: data, type: type, id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), addedAt: todayStr() }))))
+    .then(arr => {
+      arr.forEach(it => state.templates.items.push(it));
+      if (!saveTemplates()) {
+        // 存不下：回滚，并提示用户
+        arr.forEach(it => { const i = state.templates.items.indexOf(it); if (i >= 0) state.templates.items.splice(i, 1); });
+        toast('本地存储空间不够了：文件太大或模板太多。可以把文件压缩小一些，或先导出备份后删除旧模板。');
+        return;
+      }
+      toast('已上传 ' + arr.length + ' 个模板到「' + type + '」');
+      renderTemplates();
+    })
+    .catch(err => toast(err && err.message ? err.message : '读取文件失败'));
+}
+function downloadTpl(id) {
+  const it = state.templates.items.find(x => x.id === id);
+  if (!it) return;
+  try {
+    const a = document.createElement('a');
+    a.href = it.data;
+    a.download = it.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) { toast('下载失败：请换个浏览器重试'); }
+}
+function deleteTpl(id) {
+  const it = state.templates.items.find(x => x.id === id);
+  if (!it) return;
+  if (!confirm('删除模板「' + it.name + '」？')) return;
+  markTombstone('tpl', id);
+  state.templates.items = state.templates.items.filter(x => x.id !== id);
+  saveTemplates();
+  renderTemplates();
+  toast('已删除模板');
+}
+function renameTplItem(id) {
+  const it = state.templates.items.find(x => x.id === id);
+  if (!it) return;
+  const nv = prompt('新的文件名：', it.name);
+  if (nv == null) return;
+  const t = nv.trim();
+  if (!t) { toast('文件名不能为空'); return; }
+  it.name = t;
+  saveTemplates();
+  renderTemplates();
+}
+let tplTypeEditing = null; // null=新增，否则为原类型名
+function openTplTypeModal(name) {
+  tplTypeEditing = name || null;
+  $('tplTypeTitle').textContent = tplTypeEditing ? '重命名模板类型' : '新增模板类型';
+  $('tplTypeName').value = tplTypeEditing || '';
+  openModal('mTplType');
+  setTimeout(() => $('tplTypeName').focus(), 50);
+}
+function saveTplType() {
+  const name = ($('tplTypeName').value || '').trim();
+  if (!name) { toast('请填写类型名称'); $('tplTypeName').focus(); return; }
+  if (tplTypeEditing) {
+    if (name !== tplTypeEditing) {
+      if (tplTypeList().includes(name)) { toast('已有同名类型'); return; }
+      state.templates.types = tplTypeList().map(t => t === tplTypeEditing ? name : t);
+      state.templates.items.forEach(it => { if (it.type === tplTypeEditing) it.type = name; });
+    }
+  } else {
+    if (tplTypeList().includes(name)) { toast('已有同名类型'); return; }
+    state.templates.types.push(name);
+  }
+  saveTemplates();
+  closeModal('mTplType');
+  renderTemplates();
+  toast(tplTypeEditing ? '已重命名' : '已新增模板类型');
+}
+function deleteTplType(name) {
+  const items = tplItemsOf(name);
+  if (!confirm('删除类型「' + name + '」？' + (items.length ? '里面的 ' + items.length + ' 个模板也会一起删除。' : ''))) return;
+  markTombstone('tplType', name);
+  items.forEach(it => markTombstone('tpl', it.id));
+  state.templates.types = tplTypeList().filter(t => t !== name);
+  state.templates.items = state.templates.items.filter(it => it.type !== name);
+  saveTemplates();
+  renderTemplates();
+  toast('已删除类型');
+}
+
+/* ================= 工具：提示 ================= */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ================= 总渲染 ================= */
+function renderAll() {
+  updateRemindBadge();
+  if (ui.page === 'home') { renderStats(); renderCalendar(); }
+  else if (ui.page === 'customers') { renderList(); }
+  else if (ui.page === 'templates') { renderTemplates(); }
+  if (drawerId) renderDrawer();
+}
+
+/* ================= 事件绑定 ================= */
+function bindEvents() {
+  // 导航
+  document.querySelectorAll('.pagenav a').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); location.hash = '#' + a.dataset.page; });
+  });
+  window.addEventListener('hashchange', () => showPage((location.hash || '#home').slice(1)));
+
+  // 顶栏
+  $('remindBtn').addEventListener('click', openRemindModal);
+  $('exportBtn').addEventListener('click', exportData);
+  $('saveHtmlBtn').addEventListener('click', downloadHtml);
+  $('syncBtn').addEventListener('click', openSyncModal);
+  $('sSaveBtn').addEventListener('click', saveSyncCfg);
+  $('sPullBtn').addEventListener('click', () => { if (!syncOn()) { saveSyncCfg(); return; } syncPull(false); });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importData(f);
+    e.target.value = '';
+  });
+
+  // 日历
+  $('calPrev').addEventListener('click', () => shiftMonth(-1));
+  $('calNext').addEventListener('click', () => shiftMonth(1));
+  $('calToday').addEventListener('click', gotoToday);
+  $('holBanner').addEventListener('click', e => {
+    const b = e.target.closest('[data-hol-view]');
+    if (!b) return;
+    const parts = b.dataset.holView.split('|');
+    closeModal('mHol');
+    openHolContacts(parts[0], parts[1]);
+  });
+  $('mHolBody').addEventListener('click', e => {
+    const it = e.target.closest('[data-open-cust]');
+    if (!it) return;
+    closeModal('mHol');
+    openDrawer(it.dataset.openCust);
+  });
+  $('calModeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    setCalMode(b.dataset.calmode);
+  });
+  $('calGrid').addEventListener('click', e => {
+    const tg = e.target.closest('[data-sch-toggle]');
+    if (tg) { e.stopPropagation(); toggleScheduleDone(tg.dataset.schToggle); return; }
+    const fc = e.target.closest('[data-follow-cust]');
+    if (fc) { e.stopPropagation(); closeModal('mRemind'); openFollowModal(fc.dataset.followCust); return; }
+    const oc = e.target.closest('[data-open-cust]');
+    if (oc) { e.stopPropagation(); openDrawer(oc.dataset.openCust); return; }
+    const cell = e.target.closest('.cal-cell');
+    if (!cell) return;
+    const ds = cell.dataset.date;
+    if (cell.dataset.other === '1') { const d = parseDateStr(ds); calYear = d.getFullYear(); calMonth = d.getMonth(); renderCalendar(); }
+    openDay(ds);
+  });
+
+  // 当日行程弹窗
+  $('mDayBody').addEventListener('click', e => {
+    if (e.target.id === 'addSchBtn') { addSchedule(); return; }
+    const del = e.target.closest('[data-del-sch]');
+    if (del) { deleteSchedule(del.dataset.delSch); return; }
+    const open = e.target.closest('[data-open-cust]');
+    if (open) { closeModal('mDay'); openDrawer(open.dataset.openCust); }
+  });
+  $('mDayBody').addEventListener('keydown', e => {
+    if (e.target.id === 'newSchText' && e.key === 'Enter') { e.preventDefault(); addSchedule(); }
+  });
+  $('mDayBody').addEventListener('change', e => {
+    const cb = e.target.closest('[data-done-sch]');
+    if (cb) { toggleScheduleDone(cb.dataset.doneSch, cb.checked); return; }
+    const inp = e.target.closest('[data-sch-id]');
+    if (inp) updateSchedule(inp.dataset.schId, inp.value.trim());
+  });
+
+  // 客户列表工具栏
+  $('searchInput').addEventListener('input', e => { ui.search = e.target.value; saveView(); renderList(); });
+  $('filterChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    ui.filter = b.dataset.filter;
+    document.querySelectorAll('#filterChips .chip').forEach(x => x.classList.toggle('active', x === b));
+    saveView(); renderList();
+  });
+  $('sortSel').addEventListener('change', e => { ui.sort = e.target.value; saveView(); renderList(); });
+  $('viewSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    ui.view = b.dataset.view;
+    document.querySelectorAll('#viewSeg button').forEach(x => x.classList.toggle('active', x === b));
+    saveView(); renderList();
+  });
+  $('zoomSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    ui.zoom = b.dataset.zoom;
+    document.querySelectorAll('#zoomSeg button').forEach(x => x.classList.toggle('active', x === b));
+    saveView(); renderList();
+  });
+  $('addCustBtn').addEventListener('click', () => openCustModal(null));
+
+  // 列表点击（表格行 / 卡片）
+  $('listArea').addEventListener('click', e => {
+    const act = e.target.closest('[data-won],[data-toggle-won]');
+    if (act) {
+      e.stopPropagation();
+      if (act.hasAttribute('data-toggle-won')) toggleWon(act.dataset.toggleWon); else openWonModal(act.dataset.won);
+      return;
+    }
+    const item = e.target.closest('[data-id]');
+    if (item) openDrawer(item.dataset.id);
+  });
+
+  // 抽屉
+  $('dClose').addEventListener('click', closeDrawer);
+  $('drawerMask').addEventListener('click', closeDrawer);
+  $('dFoot').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.dEdit || b.dataset.dFollow || b.dataset.dWon || b.dataset.dToggleWon || b.dataset.dDel;
+    if (!id) return;
+    if (b.dataset.dEdit) openCustModal(id);
+    else if (b.dataset.dFollow) openFollowModal(id);
+    else if (b.dataset.dWon) openWonModal(id);
+    else if (b.dataset.dToggleWon) toggleWon(id);
+    else if (b.dataset.dDel) delCust(id);
+  });
+
+  $('dBody').addEventListener('change', e => {
+    const cb = e.target.closest('#dTierKey');
+    if (!cb) return;
+    const c2 = getCust(cb.dataset.tierCust);
+    if (!c2) return;
+    c2.tier = cb.checked ? 'key' : 'normal';
+    c2.updatedAt = new Date().toISOString();
+    save();
+    toast(c2.tier === 'key' ? '已设为重点客户' : '已设为一般客户');
+    renderAll();
+    renderDrawer();
+  });
+
+  // 通用弹窗关闭
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-mask').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    ['mCust', 'mWon', 'mFollow', 'mDay', 'mRemind'].forEach(id => { if ($(id).classList.contains('open')) closeModal(id); });
+    if (!$('mCust').classList.contains('open') && drawerId) closeDrawer();
+  });
+
+  // 客户弹窗
+  $('addProdBtn').addEventListener('click', () => {
+    readProdDraftFromDom();
+    prodDraft.push(normProduct({ product: '', qty: '', material: '', amount: '', note: '', hs: '' }, $('fCurrency').value === 'CNY' ? 'CNY' : 'USD'));
+    renderProducts();
+  });
+  $('prodList').addEventListener('click', e => {
+    const del = e.target.closest('[data-del-prod]');
+    if (!del) return;
+    readProdDraftFromDom();
+    prodDraft.splice(Number(del.dataset.delProd), 1);
+    renderProducts();
+  });
+  $('fCurrency').addEventListener('change', () => {
+    // 币种切换后，产品里的 $ / ¥ 预览跟着变
+    readProdDraftFromDom();
+    const cur = $('fCurrency').value === 'CNY' ? 'CNY' : 'USD';
+    prodDraft.forEach(p => { p.cur = cur; });
+    renderProducts();
+  });
+  $('saveCustBtn').addEventListener('click', saveCustModal);
+
+  // 成交弹窗
+  $('wConfirm').addEventListener('click', confirmWon);
+
+  // 跟进弹窗
+  $('fConfirm').addEventListener('click', confirmFollow);
+
+  // 模板管理
+  $('addTplTypeBtn').addEventListener('click', () => openTplTypeModal(null));
+  $('saveTplTypeBtn').addEventListener('click', saveTplType);
+  $('tplTypeName').addEventListener('keydown', e => { if (e.key === 'Enter') saveTplType(); });
+  $('tplFile').addEventListener('change', e => {
+    const fs = e.target.files; if (fs && fs.length) addTplFiles(tplUploadType, fs);
+    e.target.value = '';
+  });
+  $('tplArea').addEventListener('click', e => {
+    const up = e.target.closest('[data-tpl-upload]'); if (up) { openTplUpload(up.dataset.tplUpload); return; }
+    const dl = e.target.closest('[data-tpl-download]'); if (dl) { downloadTpl(dl.dataset.tplDownload); return; }
+    const del = e.target.closest('[data-tpl-del]'); if (del) { deleteTpl(del.dataset.tplDel); return; }
+    const rn = e.target.closest('[data-tpl-rename-item]'); if (rn) { renameTplItem(rn.dataset.tplRenameItem); return; }
+    const rt = e.target.closest('[data-tpl-rename]'); if (rt) { openTplTypeModal(rt.dataset.tplRename); return; }
+    const dt = e.target.closest('[data-tpl-deltype]'); if (dt) { deleteTplType(dt.dataset.tplDeltype); return; }
+  });
+  // 提醒列表
+  $('notifyBtn').addEventListener('click', requestNotify);
+  $('remindList').addEventListener('click', e => {
+    const f = e.target.closest('[data-r-follow]');
+    if (f) { closeModal('mRemind'); openFollowModal(f.dataset.rFollow); return; }
+    const o = e.target.closest('[data-r-open]');
+    if (o) { closeModal('mRemind'); openDrawer(o.dataset.rOpen); }
+  });
+}
+
+/* ================= 云同步（GitHub 私有仓库，任何电脑打开同一网址看到同一份数据） ================= */
+const KEY_SYNC = 'crm_sync_cfg_v1';
+let SYNC_CFG = null;      // {user, repo, token, path, mode}
+let syncSha = null;       // 云端文件当前 sha
+let syncTimer = null;
+let syncBusy = false;
+let syncLastAt = '';
+let syncKnown = null;    // 上次已知的 id 集合，用于生成删除标记
+let syncDirty = false;
+
+function loadSyncCfg() {
+  try { SYNC_CFG = JSON.parse(localStorage.getItem(KEY_SYNC) || 'null'); } catch (e) { SYNC_CFG = null; }
+  if (SYNC_CFG && !(SYNC_CFG.user && SYNC_CFG.repo && SYNC_CFG.token)) SYNC_CFG = null;
+  return SYNC_CFG;
+}
+function syncOn() { return !!(SYNC_CFG && SYNC_CFG.user && SYNC_CFG.repo && SYNC_CFG.token); }
+function setSyncDot(cls, title) {
+  const d = $('syncDot'); if (!d) return;
+  d.className = 'sync-dot ' + (cls || 'off');
+  if (title) d.title = title;
+}
+function ghHeaders() {
+  return { 'Authorization': 'Bearer ' + SYNC_CFG.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+}
+function ghUrl() { return 'https://api.github.com/repos/' + encodeURIComponent(SYNC_CFG.user) + '/' + encodeURIComponent(SYNC_CFG.repo) + '/contents/' + encodeURIComponent(SYNC_CFG.path || 'crm-data.json'); }
+function b64ToUtf8(b64) {
+  const bin = atob(String(b64).replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+async function ghGet() {
+  const r = await fetch(ghUrl(), { headers: ghHeaders(), cache: 'no-store' });
+  if (r.status === 404) return { ok: true, empty: true, sha: null, doc: null };
+  if (!r.ok) return { ok: false, status: r.status, msg: await ghErr(r) };
+  const j = await r.json();
+  syncSha = j.sha || null;
+  let doc = null;
+  try { doc = JSON.parse(b64ToUtf8(j.content || '')); } catch (e) { doc = null; }
+  return { ok: true, empty: false, sha: j.sha, doc: doc };
+}
+async function ghErr(r) {
+  let t = '';
+  try { const j = await r.json(); t = j.message || ''; } catch (e) { /* 忽略 */ }
+  if (r.status === 401) return 'Token 无效或已过期（401）';
+  if (r.status === 403) return '没有权限或额度超了（403）：' + t;
+  if (r.status === 404) return '找不到仓库或文件（404）：检查用户名、仓库名、路径';
+  if (r.status === 409 || r.status === 422) return '版本冲突（' + r.status + '）：' + t;
+  return 'GitHub 返回 ' + r.status + ' ' + t;
+}
+/* 当前本地全部数据 → 同步文档 */
+function buildSyncDoc() {
+  const now = new Date().toISOString();
+  const t = (state.tombstones && state.tombstones.cust) || {};
+  const ts = (state.tombstones && state.tombstones.sch) || {};
+  const tt = (state.tombstones && state.tombstones.tpl) || {};
+  const tty = (state.tombstones && state.tombstones.tplType) || {};
+  /* 本机刚删掉的，记一个删除时间，避免合并时从别处又回来 */
+  if (syncKnown) {
+    state.customers.forEach(c => { if (!syncKnown.cust.includes(c.id)) { /* 新加的，不需要标记 */ } });
+  }
+  return {
+    app: '客户跟进管理', version: 4, savedAt: now,
+    customers: state.customers, schedules: state.schedules, templates: state.templates,
+    tombstones: { cust: Object.assign({}, t), sch: Object.assign({}, ts), tpl: Object.assign({}, tt), tplType: Object.assign({}, tty) }
+  };
+}
+function snapshotKnown() {
+  syncKnown = {
+    cust: state.customers.map(c => c.id),
+    sch: state.schedules.map(s => s.id),
+    tpl: ((state.templates && state.templates.items) || []).map(t => t.id),
+    tplType: (state.templates && state.templates.types) || []
+  };
+}
+/* 合并：同一 id 取 updatedAt/时间更新的；一边没有的一边补上；被删掉的（有删除标记）不再恢复 */
+function mergeSyncDoc(local, cloud) {
+  const out = { customers: [], schedules: [], templates: { types: [], items: [] }, tombstones: { cust: {}, sch: {}, tpl: {}, tplType: {} } };
+  const lt = (local.tombstones || {}), ct = (cloud.tombstones || {});
+  ['cust', 'sch', 'tpl', 'tplType'].forEach(k => {
+    out.tombstones[k] = Object.assign({}, lt[k] || {}, ct[k] || {});
+    Object.keys(lt[k] || {}).forEach(id => { if ((ct[k] || {})[id]) out.tombstones[k][id] = Math.max(lt[k][id], ct[k][id]); });
+  });
+  const pickCust = (a, b) => {
+    const ta = Date.parse(a.updatedAt || a.createdAt || 0) || 0, tb = Date.parse(b.updatedAt || b.createdAt || 0) || 0;
+    return tb > ta ? b : a;
+  };
+  const map = {};
+  (cloud.customers || []).forEach(c => { map[c.id] = c; });
+  (local.customers || []).forEach(c => {
+    if (out.tombstones.cust[c.id]) return;          // 已被删除
+    map[c.id] = map[c.id] ? pickCust(map[c.id], c) : c;
+  });
+  Object.keys(map).forEach(id => { if (!out.tombstones.cust[id]) out.customers.push(map[id]); });
+  const smap = {};
+  (cloud.schedules || []).forEach(s => { smap[s.id] = s; });
+  (local.schedules || []).forEach(s => {
+    if (out.tombstones.sch[s.id]) return;
+    const old = smap[s.id];
+    if (!old) smap[s.id] = s; else smap[s.id] = (s.done && !old.done) ? s : old;
+  });
+  Object.keys(smap).forEach(id => { if (!out.tombstones.sch[id]) out.schedules.push(smap[id]); });
+  /* 模板：类型取并集（按名字），文件取并集（按 id） */
+  const types = [];
+  ((cloud.templates && cloud.templates.types) || []).concat((local.templates && local.templates.types) || []).forEach(t => {
+    if (types.indexOf(t) < 0 && !out.tombstones.tplType[t]) types.push(t);
+  });
+  out.templates.types = types;
+  const imap = {};
+  ((cloud.templates && cloud.templates.items) || []).forEach(it => { imap[it.id] = it; });
+  ((local.templates && local.templates.items) || []).forEach(it => { if (!imap[it.id] && !out.tombstones.tpl[it.id]) imap[it.id] = it; });
+  Object.keys(imap).forEach(id => { if (!out.tombstones.tpl[id]) out.templates.items.push(imap[id]); });
+  return out;
+}
+function applySyncDoc(doc) {
+  state.customers = (doc.customers || []).map(normCustomer);
+  state.schedules = (doc.schedules || []).filter(s => s && s.date).map(s => ({ id: s.id || uid(), date: s.date, text: s.text || '', done: !!s.done }));
+  if (doc.templates && Array.isArray(doc.templates.types)) state.templates = { types: doc.templates.types.slice(), items: Array.isArray(doc.templates.items) ? doc.templates.items : [] };
+  state.tombstones = doc.tombstones || { cust: {}, sch: {}, tpl: {}, tplType: {} };
+  snapshotKnown();
+  try { localStorage.setItem(KEY_CUST, JSON.stringify({ customers: state.customers, schedules: state.schedules, savedAt: new Date().toISOString() })); } catch (e) { /* 忽略 */ }
+  try { localStorage.setItem(KEY_TPL, JSON.stringify(state.templates)); } catch (e) { /* 忽略 */ }
+  saveView();
+}
+/* 推送：把本机数据写到云端（带 sha，冲突时重取 sha 再试一次） */
+async function syncPush(silent) {
+  if (!syncOn() || syncBusy) return false;
+  syncBusy = true;
+  try { setSyncDot('busy', '正在同步到云端…'); } catch (e) {}
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const doc = buildSyncDoc();
+      const body = JSON.stringify({ message: '更新客户数据 ' + new Date().toISOString(), content: utf8ToB64(JSON.stringify(doc)), sha: syncSha || undefined });
+      const r = await fetch(ghUrl(), { method: 'PUT', headers: ghHeaders(), body: body });
+      if (r.ok) {
+        const j = await r.json();
+        syncSha = (j.content && j.content.sha) || syncSha;
+        syncLastAt = doc.savedAt;
+        syncDirty = false;
+        setSyncDot('ok', '已同步到云端');
+        if (!silent) toast('已同步到云端');
+        return true;
+      }
+      if ((r.status === 409 || r.status === 422) && attempt === 0) {
+        /* 云端被别人改过：取最新的 sha 与文档，合并后重推一次 */
+        const g = await ghGet();
+        if (!g.ok) break;
+        if (g.doc) {
+          const merged = mergeSyncDoc(doc, g.doc);
+          state.customers = merged.customers.map(normCustomer);
+          state.schedules = merged.schedules;
+          state.templates = merged.templates;
+          state.tombstones = merged.tombstones;
+        }
+        continue;
+      }
+      setSyncDot('err', await ghErr(r));
+      if (!silent) toast('同步失败：' + await ghErr(r));
+      return false;
+    }
+    return false;
+  } catch (e) {
+    setSyncDot('err', '网络不通，稍后自动重试');
+    if (!silent) toast('同步失败：网络不通或 GitHub 打不开');
+    return false;
+  } finally {
+    syncBusy = false;
+  }
+}
+function schedulePush() {
+  if (!syncOn()) return;
+  syncDirty = true;
+  setSyncDot('busy', '有改动，准备同步…');
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncPush(true); }, 1200);
+}
+/* 拉取：把云端数据取回来并合并到本机；云端为空时改为把本机推上去 */
+async function syncPull(silent) {
+  if (!syncOn()) return false;
+  setSyncDot('busy', '正在读取云端…');
+  try {
+    const g = await ghGet();
+    if (!g.ok) { setSyncDot('err', g.msg); if (!silent) toast('读取云端失败：' + g.msg); return false; }
+    if (g.empty || !g.doc || !Array.isArray(g.doc.customers)) {
+      if (state.customers.length) { const ok = await syncPush(true); if (!silent) toast(ok ? '云端还没有数据，已把本机数据上传' : '上传失败'); return ok; }
+      setSyncDot('ok', '已连接云端（云端暂无数据）');
+      return false;
+    }
+    const local = { customers: state.customers, schedules: state.schedules, templates: state.templates, tombstones: state.tombstones || { cust: {}, sch: {}, tpl: {}, tplType: {} } };
+    const merged = (SYNC_CFG.mode === 'cloud') ? g.doc : mergeSyncDoc(local, g.doc);
+    applySyncDoc(merged);
+    syncLastAt = (g.doc && g.doc.savedAt) || '';
+    setSyncDot('ok', '已与云端同步');
+    renderAll();
+    if (!silent) toast('已从云端读取并合并');
+    return true;
+  } catch (e) {
+    setSyncDot('err', '网络不通');
+    if (!silent) toast('读取云端失败：网络不通或 GitHub 打不开');
+    return false;
+  }
+}
+/* 每次本地保存后调用 */
+function onLocalSave() {
+  if (!syncOn()) return;
+  schedulePush();
+}
+function openSyncModal() {
+  if (!SYNC_CFG) SYNC_CFG = { user: '', repo: '', token: '', path: 'crm-data.json', mode: 'merge' };
+  $('sUser').value = SYNC_CFG.user || '';
+  $('sRepo').value = SYNC_CFG.repo || '';
+  $('sToken').value = SYNC_CFG.token || '';
+  $('sPath').value = SYNC_CFG.path || 'crm-data.json';
+  $('sMode').value = SYNC_CFG.mode || 'merge';
+  $('sMsg').textContent = syncOn() ? ('当前状态：' + (syncLastAt ? '上次同步 ' + new Date(syncLastAt).toLocaleString() : '已配置') ) : '还没配置好云同步。';
+  openModal('mSync');
+}
+function saveSyncCfg() {
+  const cfg = {
+    user: ($('sUser').value || '').trim(),
+    repo: ($('sRepo').value || '').trim(),
+    token: ($('sToken').value || '').trim(),
+    path: ($('sPath').value || 'crm-data.json').trim(),
+    mode: $('sMode').value || 'merge'
+  };
+  if (!cfg.user || !cfg.repo || !cfg.token) { toast('用户名、仓库名、Token 都要填'); return; }
+  SYNC_CFG = cfg;
+  try { localStorage.setItem(KEY_SYNC, JSON.stringify(cfg)); } catch (e) {}
+  syncSha = null;
+  closeModal('mSync');
+  syncPull(false);
+}
+/* 删除标记：让别的电脑也能把你删掉的东西删掉 */
+function markTombstone(kind, id) {
+  if (!state.tombstones) state.tombstones = { cust: {}, sch: {}, tpl: {}, tplType: {} };
+  if (!state.tombstones[kind]) state.tombstones[kind] = {};
+  state.tombstones[kind][id] = Date.now();
+}
+
+/* ================= 初始化 ================= */
+function init() {
+  loadData();
+  // 同步界面偏好到控件
+  document.querySelectorAll('#filterChips .chip').forEach(x => x.classList.toggle('active', x.dataset.filter === ui.filter));
+  document.querySelectorAll('#viewSeg button').forEach(x => x.classList.toggle('active', x.dataset.view === ui.view));
+  document.querySelectorAll('#zoomSeg button').forEach(x => x.classList.toggle('active', x.dataset.zoom === ui.zoom));
+  document.querySelectorAll('#calModeSeg button').forEach(x => x.classList.toggle('active', x.dataset.calmode === ui.calMode));
+  $('sortSel').value = ui.sort;
+  $('searchInput').value = ui.search;
+  bindEvents();
+  // 首次打开无数据时给出提示
+  const page = (location.hash || '#home').slice(1);
+  showPage(page);
+  checkReminders(true);
+  setInterval(() => { checkReminders(false); renderCalendarTick(); }, 15000);
+  /* 云同步：已配置就连一下云端；之后每 60 秒看一次有没有别的电脑改过 */
+  loadSyncCfg();
+  if (syncOn()) {
+    syncPull(true);
+    setInterval(() => { if (!syncBusy && document.visibilityState === 'visible') syncPull(true); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !syncBusy) syncPull(true); });
+  }
+}
+function renderCalendarTick() {
+  // 每 15 秒只刷新提醒角标与当前页（避免重绘导致输入框失焦，仅在总览页刷新日历）
+  if (ui.page === 'home' && !document.querySelector('.modal-mask.open')) { renderStats(); renderCalendar(); }}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
