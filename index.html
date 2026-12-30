@@ -650,16 +650,21 @@ table.tgrid tbody tr.stale td .hint{color:#c4695f}
         </select>
         <div class="hint" id="followHint" style="margin-top:4px"></div>
       </div>
-      <div class="field span2"><label>最新情况</label><textarea id="fLatest" rows="2" placeholder="选填，例如：已发报价，等客户确认数量"></textarea></div>
-      <div class="field span2"><label>补充信息（客户情况）</label><textarea id="fMemo" rows="2" placeholder="选填，例如：公司规模、采购习惯、付款方式等"></textarea></div>
     </div>
 
     <div class="sec-head">
-      <b>产品明细</b>
+      <b>产品信息</b>
       <span class="hint">全部选填 · 可增加或减少多个产品</span>
       <button class="btn sm primary" id="addProdBtn" type="button">+ 添加产品</button>
     </div>
     <div id="prodList"></div>
+
+    <div class="sec-head"><b>跟进情况</b></div>
+    <div class="form-grid">
+      <div class="field span2"><label>跟进情况（最新情况）</label><textarea id="fLatest" rows="2" placeholder="选填，例如：已发报价，等客户确认数量"></textarea></div>
+      <div class="field span2"><label>补充信息（客户情况）</label><textarea id="fMemo" rows="2" placeholder="选填，例如：公司规模、采购习惯、付款方式等"></textarea></div>
+      <div class="field span2"><label>联系人备注</label><textarea id="fContactNote" rows="2" placeholder="选填，例如：联系人职位、生日、喜好、沟通习惯等"></textarea></div>
+    </div>
 
     <div class="modal-foot">
       <button class="btn" data-close="mCust" type="button">取消</button>
@@ -938,6 +943,7 @@ function normCustomer(c) {
     quoteDate: o.quoteDate || '',
     latest: o.latest || '',
     memo: o.memo || '',
+    contactNote: o.contactNote || '',
     products: Array.isArray(o.products) ? o.products.map(p => normProduct(p, cur)) : [],
     currency: cur,
     followMode: mode,
@@ -1553,7 +1559,7 @@ function visibleCustomers() {
     if (ui.filter === 'key' && c.tier !== 'key') return false;
     if (ui.filter === 'normal' && c.tier === 'key') return false;
     if (!kw) return true;
-    const hay = [c.name, c.contact, c.country, c.phone, c.email, c.source, c.latest, c.memo].concat(prodNames(c)).join(' ').toLowerCase();
+    const hay = [c.name, c.contact, c.contactNote, c.country, c.phone, c.email, c.source, c.latest, c.memo].concat(prodNames(c)).join(' ').toLowerCase();
     return hay.includes(kw);
   });
   if (ui.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
@@ -1710,11 +1716,8 @@ function renderDrawer() {
     kv('金额币种', curOf(c) + '（' + curSym(curOf(c)) + ' ' + CUR_META[curOf(c)].name + '）') +
     '</div></div>';
 
-  h += '<div class="d-sec"><div class="d-title">最新情况</div><div style="white-space:pre-wrap">' + esc(c.latest || '—') + '</div></div>';
-  h += '<div class="d-sec"><div class="d-title">补充信息</div><div style="white-space:pre-wrap">' + esc(c.memo || '—') + '</div></div>';
-
-  // 产品明细
-  h += '<div class="d-sec"><div class="d-title">产品明细（' + prodList(c).length + ' 项）</div>';
+  // 产品信息
+  h += '<div class="d-sec"><div class="d-title">产品信息（' + prodList(c).length + ' 项）</div>';
   if (!prodList(c).length) h += '<div class="muted">暂无产品</div>';
   else {
     h += '<table class="dtable"><thead><tr><th>产品</th><th>数量</th><th>材质</th><th>合同金额</th><th>备注</th><th>HS</th></tr></thead><tbody>';
@@ -1729,6 +1732,10 @@ function renderDrawer() {
     else h += '<div class="d-total muted">暂未填写合同金额</div>';
   }
   h += '</div>';
+
+  h += '<div class="d-sec"><div class="d-title">跟进情况</div><div style="white-space:pre-wrap">' + esc(c.latest || '—') + '</div></div>';
+  h += '<div class="d-sec"><div class="d-title">补充信息</div><div style="white-space:pre-wrap">' + esc(c.memo || '—') + '</div></div>';
+  h += '<div class="d-sec"><div class="d-title">联系人备注</div><div style="white-space:pre-wrap">' + esc(c.contactNote || '—') + '</div></div>';
 
   // 跟进记录
   h += '<div class="d-sec"><div class="d-title">跟进记录（' + c.records.length + ' 条）</div>';
@@ -1758,7 +1765,8 @@ function readCustForm() {
     fName: $('fName').value, fContact: $('fContact').value, fCountry: $('fCountry').value,
     fPhone: $('fPhone').value, fEmail: $('fEmail').value, fSource: $('fSource').value,
     fQuoteDate: $('fQuoteDate').value, fCurrency: $('fCurrency').value, fTier: $('fTier').value,
-    fFollowMode: $('fFollowMode').value, fLatest: $('fLatest').value, fMemo: $('fMemo').value
+    fFollowMode: $('fFollowMode').value, fLatest: $('fLatest').value, fMemo: $('fMemo').value,
+    fContactNote: $('fContactNote').value
   };
 }
 function writeCustForm(f) {
@@ -1840,6 +1848,7 @@ function openCustModal(id) {
   $('fFollowMode').value = c ? (c.cycle && CYCLE_DAYS[c.cycle] ? c.cycle : 'm1') : 'm1';
   $('fLatest').value = c ? c.latest : '';
   $('fMemo').value = c ? c.memo : '';
+  $('fContactNote').value = c ? (c.contactNote || '') : '';
   const cur = c ? curOf(c) : 'USD';
   prodDraft = c ? prodList(c).map(p => Object.assign({}, p, { cur: p.cur || cur })) : [];
   // 新增时若用户第一句话就加了产品，默认币种跟随
@@ -1878,6 +1887,7 @@ function saveCustModal() {
     c.name = name; c.contact = $('fContact').value.trim(); c.country = $('fCountry').value.trim();
     c.phone = $('fPhone').value.trim(); c.email = $('fEmail').value.trim(); c.source = $('fSource').value.trim();
     c.quoteDate = $('fQuoteDate').value; c.currency = cur; c.latest = $('fLatest').value.trim(); c.memo = $('fMemo').value.trim();
+    c.contactNote = $('fContactNote').value.trim();
     c.products = products;
     c.tier = tier;
     c.followMode = FOLLOW_FIXED;
@@ -1893,6 +1903,7 @@ function saveCustModal() {
       id: uid(), name, contact: $('fContact').value.trim(), country: $('fCountry').value.trim(),
       phone: $('fPhone').value.trim(), email: $('fEmail').value.trim(), source: $('fSource').value.trim(),
       quoteDate: $('fQuoteDate').value, currency: cur, latest: $('fLatest').value.trim(), memo: $('fMemo').value.trim(),
+      contactNote: $('fContactNote').value.trim(),
       products, followMode: FOLLOW_FIXED, tier,
       cycle: cySel === 'm1' ? '' : cySel,
       cycleNextAt: cySel === 'm1' ? '' : nextCycleDate(today, CYCLE_DAYS[cySel]),
