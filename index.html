@@ -618,6 +618,7 @@ table.tgrid tbody tr.stale td .hint{color:#c4695f}
         <input id="fSource" list="sourceList" placeholder="选填 / 可下拉选择">
         <datalist id="sourceList">
           <option value="阿里巴巴国际站"></option>
+          <option value="中国制造网"></option>
           <option value="展会"></option>
           <option value="官网询盘"></option>
           <option value="谷歌搜索"></option>
@@ -1724,6 +1725,37 @@ function renderDrawer() {
 }
 
 /* ================= 客户弹窗 ================= */
+const KEY_CUST_DRAFT = 'crm_cust_draft_v1';
+function readCustForm() {
+  return {
+    fName: $('fName').value, fContact: $('fContact').value, fCountry: $('fCountry').value,
+    fPhone: $('fPhone').value, fEmail: $('fEmail').value, fSource: $('fSource').value,
+    fQuoteDate: $('fQuoteDate').value, fCurrency: $('fCurrency').value, fTier: $('fTier').value,
+    fFollowMode: $('fFollowMode').value, fLatest: $('fLatest').value, fMemo: $('fMemo').value
+  };
+}
+function writeCustForm(f) {
+  Object.keys(f || {}).forEach(k => { const el = $(k); if (el) el.value = f[k]; });
+}
+function saveCustDraft() {
+  if (!$('mCust').classList.contains('open')) return;
+  readProdDraftFromDom();
+  const f = readCustForm();
+  const hasContent = Object.keys(f).some(k => k !== 'fCurrency' && k !== 'fTier' && k !== 'fFollowMode' && String(f[k] || '').trim()) ||
+    (prodDraft || []).some(p => Object.keys(p).some(k => k !== 'id' && k !== 'cur' && String(p[k] || '').trim()));
+  if (!hasContent) return;
+  try { localStorage.setItem(KEY_CUST_DRAFT, JSON.stringify({ editingId: editingId || '', ts: Date.now(), f, products: prodDraft })); } catch (e) { /* 存不下就算了 */ }
+}
+function readCustDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY_CUST_DRAFT) || 'null');
+    if (!d || !d.f) return null;
+    if ((d.editingId || '') !== (editingId || '')) return null;
+    if (Date.now() - (d.ts || 0) > 7 * 86400000) { localStorage.removeItem(KEY_CUST_DRAFT); return null; }
+    return d;
+  } catch (e) { return null; }
+}
+function clearCustDraft() { try { localStorage.removeItem(KEY_CUST_DRAFT); } catch (e) {} }
 function openModal(id) { $(id).classList.add('open'); }
 function closeModal(id) { $(id).classList.remove('open'); }
 
@@ -1786,6 +1818,13 @@ function openCustModal(id) {
   // 新增时若用户第一句话就加了产品，默认币种跟随
   if (!c) prodDraft = [];
   setFollowModeUI();
+  /* 上次没填完就关掉了？把草稿恢复回来 */
+  const d = readCustDraft();
+  if (d) {
+    if (d.f) writeCustForm(d.f);
+    if (Array.isArray(d.products) && d.products.length) prodDraft = d.products.map(p => normProduct(p, d.f && d.f.fCurrency === 'CNY' ? 'CNY' : 'USD'));
+    toast('已恢复上次没填完的内容');
+  }
   renderProducts();
   openModal('mCust');
   setTimeout(() => $('fName').focus(), 50);
@@ -1837,6 +1876,7 @@ function saveCustModal() {
   }
   save();
   closeModal('mCust');
+  clearCustDraft();
   toast('已保存');
   renderAll();
 }
@@ -2361,10 +2401,15 @@ function bindEvents() {
 
   // 通用弹窗关闭
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
-  document.querySelectorAll('.modal-mask').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
+  document.querySelectorAll('.modal-mask').forEach(m => m.addEventListener('click', e => {
+    if (e.target !== m) return;
+    /* 新增/编辑客户、转入成交这类要填内容的窗口：点到外面不关闭，避免误触丢失已填内容；其他小窗口仍可点外面关闭 */
+    if (m.id === 'mCust' || m.id === 'mWon') { toast('点右上角「×」或「取消」可关闭，已填的内容不会因为点到外面而丢失'); return; }
+    closeModal(m.id);
+  }));
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['mCust', 'mWon', 'mFollow', 'mDay', 'mRemind'].forEach(id => { if ($(id).classList.contains('open')) closeModal(id); });
+    ['mWon', 'mFollow', 'mDay', 'mRemind'].forEach(id => { if ($(id).classList.contains('open')) closeModal(id); });
     if (!$('mCust').classList.contains('open') && drawerId) closeDrawer();
   });
 
@@ -2389,6 +2434,13 @@ function bindEvents() {
     renderProducts();
   });
   $('saveCustBtn').addEventListener('click', saveCustModal);
+  // 客户表单边填边存草稿：不小心关了窗口，下次打开还能恢复
+  ['mCust'].forEach(id => {
+    const box = $(id);
+    if (!box) return;
+    box.addEventListener('input', saveCustDraft);
+    box.addEventListener('change', saveCustDraft);
+  });
 
   // 成交弹窗
   $('wConfirm').addEventListener('click', confirmWon);
