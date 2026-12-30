@@ -592,7 +592,7 @@ table.tgrid tbody tr.stale td .hint{color:#c4695f}
         <button class="fbtn" type="button" data-fkey="src"><span class="fn">来源</span><span class="fv"></span><span class="car">▾</span></button>
       </div>
       <select id="sortSel">
-        <option value="recent">最近更新</option>
+        <option value="recent">登记顺序（先登记的在前）</option>
         <option value="follow">下次跟进时间</option>
         <option value="name">名称 A→Z</option>
       </select>
@@ -1782,7 +1782,11 @@ function visibleCustomers() {
     const ta = followTimeOf(a) || '9999', tb = followTimeOf(b) || '9999';
     return ta.localeCompare(tb);
   });
-  else list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  /* 默认按登记先后：先登记的排前面（createdAt 早的在前），同一时间按数组顺序 */
+  else list.sort((a, b) => {
+    const ta = Date.parse(a.createdAt || 0) || 0, tb = Date.parse(b.createdAt || 0) || 0;
+    if (ta !== tb) return ta - tb;
+  });
   return list;
 }
 
