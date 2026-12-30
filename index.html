@@ -68,6 +68,36 @@ main{padding:18px 20px 40px;max-width:1600px;margin:0 auto}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(15,23,42,.07);margin-bottom:14px}
 .toolbar input[type=text],.toolbar input:not([type]){width:240px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+/* 筛选下拉按钮（跟进详情 / 客户 / 产品 / 来源） */
+.fgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:relative}
+.fbtn{display:inline-flex;align-items:center;gap:5px;border:1px solid #d9d4c7;background:#fff;border-radius:15px;padding:4px 11px;font-size:13px;color:#334155;cursor:pointer;font-family:inherit;white-space:nowrap}
+.fbtn:hover{border-color:#b8913a;color:#1d2640}
+.fbtn .fv{display:none;font-weight:600;color:#8a6a22}
+.fbtn .car{font-size:10px;opacity:.6;margin-left:1px}
+.fbtn.on{background:#1d2640;border-color:#1d2640;color:#f3e9cf}
+.fbtn.on .fv{display:inline;color:#e6c97a}
+.fbtn.on .car{opacity:.85}
+.fpop{display:none;position:absolute;z-index:60;top:38px;left:0;width:300px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #dedad0;border-radius:10px;box-shadow:0 12px 32px rgba(29,38,64,.2);padding:10px 12px 12px;color:#232838;font-size:13px}
+.fpop.open{display:block}
+.fpop-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:#6f7480}
+.fpop-clr{border:0;background:transparent;color:#8a6a22;font-size:11.5px;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}
+.fpop-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1px solid #d9d4c7;border-radius:13px;padding:2px 10px;font-size:12px;color:#334155;background:#fff;cursor:pointer;white-space:nowrap;font-family:inherit}
+.fchip:hover{border-color:#b8913a}
+.fchip.on{background:#1d2640;border-color:#1d2640;color:#f3e9cf}
+.fpop-sep{border-top:1px dashed #e4dfd2;margin:10px 0 8px}
+.fpop-sub{font-size:11.5px;color:#8a8f9c;margin-bottom:6px}
+.fpop-edit{display:flex;flex-wrap:wrap;gap:6px}
+.fitem{display:inline-flex;align-items:center;border:1px solid #d9d4c7;border-radius:13px;background:#faf8f2;padding:1px 3px 1px 4px}
+.fitem input{border:0;outline:none;background:transparent;font-size:12px;color:#232838;padding:2px;font-family:inherit;width:auto}
+.fitem input:focus{background:#fff;border-radius:8px;box-shadow:0 0 0 2px rgba(184,145,58,.3)}
+.fitem button{border:0;background:transparent;color:#b3a789;font-size:14px;line-height:1;cursor:pointer;padding:0 3px}
+.fitem button:hover{color:#b03a30}
+.fitem button:disabled{opacity:.25;cursor:default}
+.fpop-new{display:flex;gap:6px;margin-top:8px}
+.fpop-new input{flex:1;border:1px dashed #c9b98c;border-radius:13px;padding:3px 10px;font-size:12px;font-family:inherit;min-width:80px}
+.fpop-new button{border:1px solid #b8913a;background:#b8913a;color:#fff;border-radius:13px;padding:3px 10px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.fpop-tip{font-size:11px;color:#8a8f9c;margin-top:7px;line-height:1.5}
 .chip{border:1px solid #cbd5e1;background:#fff;border-radius:16px;padding:5px 14px;font-size:13px;cursor:pointer;color:#334155}
 .chip:hover{background:#f1f5f9}
 .chip.active{background:#2563eb;border-color:#2563eb;color:#fff}
@@ -90,13 +120,18 @@ table.tgrid tbody tr.won td{background:#e9fbf0}
 table.tgrid tbody tr.won td.c-name{box-shadow:inset 4px 0 0 #16a34a;color:#166534}
 table.tgrid tbody tr.won:hover td{background:#dcf7e6}
 table.tgrid td.c-name{font-weight:600;min-width:150px}
+table.tgrid th.c-sn,table.tgrid td.c-sn{width:46px;min-width:46px;text-align:center;white-space:nowrap}
+table.tgrid td.c-sn{color:#8a6a22;font-weight:600;background:#fbf6ea}
+.card-name .cnum{display:inline-block;min-width:20px;margin-right:6px;padding:0 5px;border-radius:10px;background:#fbf6ea;color:#8a6a22;font-size:12px;text-align:center;font-weight:600}
+table.tgrid tbody tr.stale td.c-sn{background:#fbe4e1}
 table.tgrid td.c-latest{min-width:190px;max-width:300px;white-space:normal;word-break:break-word}
 table.tgrid td.c-prod{min-width:120px;max-width:220px}
 table.tgrid td.c-follow{white-space:nowrap}
 table.tgrid td.c-act{white-space:nowrap}
 table.tgrid.mini{min-width:0}
-table.tgrid.mini th:not(.c-name):not(.c-latest),
-table.tgrid.mini td:not(.c-name):not(.c-latest){display:none}
+table.tgrid.mini th:not(.c-name):not(.c-latest):not(.c-sn),
+table.tgrid.mini td:not(.c-name):not(.c-latest):not(.c-sn){display:none}
+table.tgrid.mini td.c-sn{display:table-cell;width:46px}
 table.tgrid.mini td.c-name{width:34%;font-size:14px}
 table.tgrid.mini td.c-latest{max-width:none;font-size:14px}
 .won-amt{color:#15803d;font-weight:700}
@@ -548,16 +583,13 @@ table.tgrid tbody tr.stale td .hint{color:#c4695f}
 
   <!-- 客户管理 -->
   <section id="pageCustomers" class="page">
-    <div class="toolbar">
+    <div class="toolbar" id="custToolbar">
       <input id="searchInput" placeholder="搜索客户名称、联系人、国家、产品…">
-      <div class="chips" id="filterChips">
-        <button class="chip active" data-filter="all">全部</button>
-        <button class="chip" data-filter="active">跟进中</button>
-        <button class="chip" data-filter="won">已成交</button>
-        <button class="chip" data-filter="due">待跟进</button>
-        <button class="chip" data-filter="overdue">已逾期</button>
-        <button class="chip" data-filter="key">★ 重点客户</button>
-        <button class="chip" data-filter="normal">一般客户</button>
+      <div class="fgrp" id="filterBtns">
+        <button class="fbtn" type="button" data-fkey="st"><span class="fn">跟进详情</span><span class="fv"></span><span class="car">▾</span></button>
+        <button class="fbtn" type="button" data-fkey="cu"><span class="fn">客户</span><span class="fv"></span><span class="car">▾</span></button>
+        <button class="fbtn" type="button" data-fkey="cat"><span class="fn">产品</span><span class="fv"></span><span class="car">▾</span></button>
+        <button class="fbtn" type="button" data-fkey="src"><span class="fn">来源</span><span class="fv"></span><span class="car">▾</span></button>
       </div>
       <select id="sortSel">
         <option value="recent">最近更新</option>
@@ -894,8 +926,12 @@ function m2(d) { return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
 function fmtNow() { const d = new Date(); return m2(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
 
 /* ================= 状态 ================= */
-let ui = { page: 'home', view: 'table', zoom: 'full', filter: 'all', sort: 'recent', search: '', calMode: 'cal' };
-let state = { customers: [], schedules: [], templates: { types: [], items: [] }, tombstones: { cust: {}, sch: {}, tpl: {}, tplType: {} } };
+let ui = { page: 'home', view: 'table', zoom: 'full', fSt: '', fCu: '', fCat: '', fSrc: '', sort: 'recent', search: '', calMode: 'cal' };
+let state = { customers: [], schedules: [], templates: { types: [], items: [] }, tombstones: { cust: {}, sch: {}, tpl: {}, tplType: {} }, cats: [], srcs: [] };
+/* 产品分类 / 客户来源：可在筛选面板里增删改（默认值） */
+const DEF_CATS = ['弹簧', '油脂', '汽车'];
+const DEF_SRCS = ['阿里', '中国制造', '展会', '官网'];
+const KEY_OPTS = 'crm_opts_v1';
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth(); // 0-11
 let editingId = null;
@@ -998,13 +1034,41 @@ function loadData() {
     if (v && typeof v === 'object') {
       if (['table', 'cards'].includes(v.view)) ui.view = v.view;
       if (['full', 'mini'].includes(v.zoom)) ui.zoom = v.zoom;
-      if (['all', 'active', 'won', 'due', 'overdue', 'key', 'normal'].includes(v.filter)) ui.filter = v.filter;
+      if (typeof v.fSt === 'string') ui.fSt = v.fSt;
+      if (typeof v.fCu === 'string') ui.fCu = v.fCu;
+      if (typeof v.fCat === 'string') ui.fCat = v.fCat;
+      if (typeof v.fSrc === 'string') ui.fSrc = v.fSrc;
       if (['cal', 'todo'].includes(v.calMode)) ui.calMode = v.calMode;
       if (['recent', 'follow', 'name'].includes(v.sort)) ui.sort = v.sort;
       if (typeof v.search === 'string') ui.search = v.search;
       if (['home', 'customers', 'templates'].includes(v.page)) ui.page = v.page;
     }
   } catch (e) { /* 忽略 */ }
+  loadOpts();
+}
+/* 产品分类 / 客户来源选项：存在本机；旧客户里出现过的值也并入选项，避免筛不到 */
+function loadOpts() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(KEY_OPTS) || 'null'); } catch (e) { o = null; }
+  if (o && (Array.isArray(o.cats) && o.cats.length || Array.isArray(o.srcs) && o.srcs.length)) {
+    let cats = (o.cats || []).filter(x => typeof x === 'string' && x.trim());
+    let srcs = (o.srcs || []).filter(x => typeof x === 'string' && x.trim());
+    if (!cats.length) cats = DEF_CATS.slice();
+    if (!srcs.length) srcs = DEF_SRCS.slice();
+    state.cats = cats; state.srcs = srcs;
+    state.optsAt = o.at || '';
+    return;
+  }
+  /* 首次运行：默认值 + 客户里已有的来源值，一并存下来，之后以用户增删改后的列表为准 */
+  let cats = DEF_CATS.slice(), srcs = DEF_SRCS.slice();
+  state.customers.forEach(c => { const s = (c.source || '').trim(); if (s && srcs.indexOf(s) < 0) srcs.push(s); });
+  state.cats = cats; state.srcs = srcs;
+  try { localStorage.setItem(KEY_OPTS, JSON.stringify({ cats: cats, srcs: srcs })); } catch (e) { /* 忽略 */ }
+}
+function saveOpts() {
+  state.optsAt = new Date().toISOString();
+  try { localStorage.setItem(KEY_OPTS, JSON.stringify({ cats: state.cats, srcs: state.srcs, at: state.optsAt })); } catch (e) { /* 忽略 */ }
+  if (typeof onLocalSave === 'function') onLocalSave();
 }
 
 /* ================= 业务辅助 ================= */
@@ -1547,17 +1611,168 @@ function deleteSchedule(id) {
   renderAll();
 }
 
+/* ================= 客户筛选面板：跟进详情 / 客户 / 产品 / 来源 ================= */
+const FILTER_META = {
+  st: { name: '跟进详情', vals: () => ['won', 'active', 'due', 'overdue'], label: v => STATUS_LABEL[v] || v, editable: false },
+  cu: { name: '客户', vals: () => ['key', 'normal'], label: v => v === 'key' ? '重点客户' : '一般客户', editable: false },
+  cat: { name: '产品', vals: () => state.cats.slice(), label: v => v, editable: true },
+  src: { name: '来源', vals: () => state.srcs.slice(), label: v => v, editable: true }
+};
+let fPopKey = null;
+function filterGet(k) { return k === 'st' ? ui.fSt : k === 'cu' ? ui.fCu : k === 'cat' ? ui.fCat : ui.fSrc; }
+function filterSet(k, v) {
+  if (k === 'st') ui.fSt = v || '';
+  else if (k === 'cu') ui.fCu = v || '';
+  else if (k === 'cat') ui.fCat = v || '';
+  else ui.fSrc = v || '';
+  saveView();
+  syncFilterUI();
+  renderList();
+}
+function syncFilterUI() {
+  document.querySelectorAll('#filterBtns .fbtn').forEach(b => {
+    const k = b.dataset.fkey;
+    if (!FILTER_META[k]) return;
+    const v = filterGet(k);
+    b.classList.toggle('on', !!v);
+    b.querySelector('.fv').textContent = v ? FILTER_META[k].label(v) : '';
+  });
+}
+function closeFilterPop() {
+  fPopKey = null;
+  const p = $('fpop');
+  if (p) p.classList.remove('open');
+}
+function openFilterPop(k, btn) {
+  if (fPopKey === k) { closeFilterPop(); return; }
+  fPopKey = k;
+  renderFilterPop(k, btn);
+}
+function renderFilterPop(k, btn) {
+  const p = $('fpop');
+  if (!p || !btn) return;
+  const m = FILTER_META[k];
+  const cur = filterGet(k);
+  let h = '<div class="fpop-h"><span>' + esc(m.name) + '</span>' + (cur ? '<button class="fpop-clr" type="button" data-fclr="1">清除此项</button>' : '') + '</div>';
+  h += '<div class="fpop-chips">';
+  m.vals().forEach(v => {
+    h += '<button class="fchip' + (cur === v ? ' on' : '') + '" type="button" data-fval="' + esc(v) + '">' + esc(m.label(v)) + '</button>';
+  });
+  h += '</div>';
+  if (m.editable) {
+    h += '<div class="fpop-sep"></div><div class="fpop-sub">管理选项：点文字改名，× 删除</div><div class="fpop-edit">';
+    m.vals().forEach((v, i) => {
+      h += '<span class="fitem"><input type="text" value="' + esc(v) + '" data-fidx="' + i + '" size="' + Math.max(2, v.length) + '">' +
+        '<button type="button" data-fdel="' + i + '"' + (m.vals().length <= 1 ? ' disabled' : '') + ' title="删除">×</button></span>';
+    });
+    h += '</div><div class="fpop-new"><input type="text" id="fNewVal" placeholder="新增一个' + esc(m.name) + '"><button type="button" id="fAddVal">+ 添加</button></div>' +
+      '<div class="fpop-tip">改名后已填该值的客户会一起更新；删掉选项不影响客户数据，只是筛选里不再出现。</div>';
+  } else {
+    h += '<div class="fpop-tip">这一组是固定的，不可改名或删除。再点一次已选项可取消筛选。</div>';
+  }
+  p.innerHTML = h;
+  p.classList.add('open');
+  const host = $('filterBtns');
+  const hr = host.getBoundingClientRect();
+  const br = btn.getBoundingClientRect();
+  const pw = p.offsetWidth;
+  let left = br.left - hr.left;
+  left = Math.max(0, Math.min(left, hr.width - pw));
+  p.style.left = left + 'px';
+  p.style.top = (br.bottom - hr.top + 6) + 'px';
+  const inp = $('p') ? null : p.querySelector('input[type=text]');
+  if (inp) inp.blur();
+}
+function bindFilterPanels() {
+  const host = $('filterBtns');
+  if (!host) return;
+  const p = document.createElement('div');
+  p.className = 'fpop';
+  p.id = 'fpop';
+  host.appendChild(p);
+
+  host.addEventListener('click', e => {
+    const b = e.target.closest('.fbtn');
+    if (!b) return;
+    e.stopPropagation();
+    openFilterPop(b.dataset.fkey, b);
+  });
+  document.addEventListener('click', e => { if (fPopKey && !e.target.closest('#fpop')) closeFilterPop(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && fPopKey) { closeFilterPop(); } });
+
+  p.addEventListener('click', e => {
+    e.stopPropagation();
+    const btnOf = k => host.querySelector('[data-fkey="' + k + '"]');
+    const clr = e.target.closest('[data-fclr]');
+    if (clr) { const k = fPopKey; filterSet(k, ''); renderFilterPop(k, btnOf(k)); return; }
+    const val = e.target.closest('[data-fval]');
+    if (val) { const k = fPopKey, v = val.dataset.fval; filterSet(k, filterGet(k) === v ? '' : v); renderFilterPop(k, btnOf(k)); return; }
+    const del = e.target.closest('[data-fdel]');
+    if (del) {
+      const k = fPopKey; if (!k) return;
+      const arr = k === 'cat' ? state.cats : state.srcs;
+      const idx = Number(del.dataset.fdel);
+      if (arr.length <= 1) return;
+      const old = arr[idx];
+      arr.splice(idx, 1);
+      if (k === 'cat' && ui.fCat === old) ui.fCat = '';
+      if (k === 'src' && ui.fSrc === old) ui.fSrc = '';
+      saveOpts(); syncFilterUI(); renderList(); renderFilterPop(k, btnOf(k));
+      return;
+    }
+    if (e.target.id === 'fAddVal') {
+      const k = fPopKey; if (!k) return;
+      const inp = p.querySelector('#fNewVal');
+      const v = (inp && inp.value || '').trim();
+      if (!v) return;
+      const arr = k === 'cat' ? state.cats : state.srcs;
+      if (arr.indexOf(v) < 0) arr.push(v);
+      saveOpts(); renderList();
+      renderFilterPop(k, btnOf(k));
+    }
+  });
+  p.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'fNewVal') { e.preventDefault(); const b = p.querySelector('#fAddVal'); if (b) b.click(); return; }
+    if (e.target.matches('input[data-fidx]')) { e.target.blur(); }
+  });
+  p.addEventListener('change', e => {
+    const inp = e.target.closest('input[data-fidx]'); if (!inp) return;
+    const k = fPopKey; if (!k) return;
+    const arr = k === 'cat' ? state.cats : state.srcs;
+    const i = Number(inp.dataset.fidx);
+    const old = arr[i];
+    const nv = (inp.value || '').trim();
+    if (!nv || (nv !== old && arr.indexOf(nv) >= 0)) { inp.value = old; return; }
+    if (nv === old) return;
+    arr[i] = nv;
+    if (k === 'cat') {
+      state.customers.forEach(c => { prodList(c).forEach(p => { if (p.product) p.product = String(p.product).split(old).join(nv); }); });
+      if (ui.fCat === old) ui.fCat = nv;
+    } else {
+      state.customers.forEach(c => { if (c.source === old) c.source = nv; });
+      if (ui.fSrc === old) ui.fSrc = nv;
+    }
+    saveOpts(); save(); syncFilterUI(); renderList();
+    renderFilterPop(k, document.querySelector('#filterBtns [data-fkey="' + k + '"]'));
+  });
+}
+
 /* ================= 渲染：客户列表 ================= */
+/* 客户属于哪些产品分类：产品名里包含该分类关键字就算（如产品「氟脂、锂基脂」命中分类「油脂」？按字面匹配） */
+function catsOf(c) {
+  const names = prodNames(c).join(' ').toLowerCase();
+  return state.cats.filter(k => names.indexOf(String(k).toLowerCase()) >= 0);
+}
 function visibleCustomers() {
   const kw = (ui.search || '').trim().toLowerCase();
   const list = state.customers.filter(c => {
     const st = statusOf(c);
-    if (ui.filter === 'active' && !(c.stage !== 'won')) return false;
-    if (ui.filter === 'won' && c.stage !== 'won') return false;
-    if (ui.filter === 'due' && st !== 'due') return false;
-    if (ui.filter === 'overdue' && st !== 'overdue') return false;
-    if (ui.filter === 'key' && c.tier !== 'key') return false;
-    if (ui.filter === 'normal' && c.tier === 'key') return false;
+    if (ui.fSt && st !== ui.fSt) return false;
+    if (ui.fCu === 'key' && c.tier !== 'key') return false;
+    if (ui.fCu === 'normal' && c.tier === 'key') return false;
+    if (ui.fCat && catsOf(c).indexOf(ui.fCat) < 0) return false;
+    if (ui.fSrc && (c.source || '') !== ui.fSrc) return false;
     if (!kw) return true;
     const hay = [c.name, c.contact, c.contactNote, c.country, c.phone, c.email, c.source, c.latest, c.memo].concat(prodNames(c)).join(' ').toLowerCase();
     return hay.includes(kw);
@@ -1593,6 +1808,7 @@ function tableHtml(list) {
   const mini = ui.zoom === 'mini';
   let h = '<div class="tablewrap"><table class="tgrid' + (mini ? ' mini' : '') + '">';
   h += '<thead><tr>' +
+    '<th class="c-sn">序号</th>' +
     '<th class="c-name">' + (mini ? '客户名称 / 最近情况' : '客户名称') + '</th>' +
     '<th class="c-latest">最近情况</th>' +
     (mini ? '' :
@@ -1603,10 +1819,12 @@ function tableHtml(list) {
     const st = statusOf(c);
     h += '<tr class="' + (c.stage === 'won' ? 'won' : '') + (isStale(c) ? ' stale' : '') + '" data-id="' + c.id + '">';
     if (mini) {
-      h += '<td class="c-name">' + esc(c.name) + (c.stage === 'won' ? ' <span class="badge won">已成交</span>' : '') + '</td>' +
+      h += '<td class="c-sn">' + (list.indexOf(c) + 1) + '</td>' +
+           '<td class="c-name">' + esc(c.name) + (c.stage === 'won' ? ' <span class="badge won">已成交</span>' : '') + '</td>' +
            '<td class="c-latest">' + esc(latestText(c)) + '</td>';
     } else {
-      h += '<td class="c-name">' + esc(c.name) + '</td>' +
+      h += '<td class="c-sn">' + (list.indexOf(c) + 1) + '</td>' +
+        '<td class="c-name">' + esc(c.name) + '</td>' +
         '<td class="c-latest">' + esc(latestText(c)) + '</td>' +
         '<td>' + esc(c.contact || '—') + '</td>' +
         '<td>' + esc(c.country || '—') + '</td>' +
@@ -1618,7 +1836,7 @@ function tableHtml(list) {
         '<td>' + (c.stage === 'won'
           ? wonAmountHtml(c)
           : (prodList(c).some(p => prodAmtOf(p) > 0)
-              ? contractLabel(c) + ' <span class="hint">(' + curSummary(c) + ')</span>'
+              ? contractLabel(c)
               : '—')) + '</td>' +
         '<td class="c-tier">' + (c.tier === 'key' ? '<span class="tier-chip key">★ 重点</span>' : '<span class="tier-chip">一般</span>') + '</td>' +
         '<td>' + badgeHtml(c) + '</td>' +
@@ -1636,13 +1854,13 @@ function tableHtml(list) {
 function cardHtml(list) {
   const mini = ui.zoom === 'mini';
   if (mini) {
-    return '<div class="cards">' + list.map(c =>
+    return '<div class="cards">' + list.map((c, i) =>
       '<div class="card' + (c.stage === 'won' ? ' won' : '') + (isStale(c) ? ' stale' : '') + '" data-id="' + c.id + '">' +
-      '<div class="card-top"><div class="card-name">' + esc(c.name) + '</div>' + badgeHtml(c) + '</div>' +
+      '<div class="card-top"><div class="card-name"><span class="cnum">' + (i + 1) + '</span>' + esc(c.name) + '</div>' + badgeHtml(c) + '</div>' +
       '<div class="card-row"><span class="k">最近情况</span><span class="v">' + esc(latestText(c)) + '</span></div>' +
       '</div>').join('') + '</div>';
   }
-  return '<div class="cards">' + list.map(c => {
+  return '<div class="cards">' + list.map((c, i) => {
     const rows = [];
     rows.push(['联系人', esc(c.contact || '—')]);
     rows.push(['国家', esc(c.country || '—')]);
@@ -2377,12 +2595,8 @@ function bindEvents() {
 
   // 客户列表工具栏
   $('searchInput').addEventListener('input', e => { ui.search = e.target.value; saveView(); renderList(); });
-  $('filterChips').addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    ui.filter = b.dataset.filter;
-    document.querySelectorAll('#filterChips .chip').forEach(x => x.classList.toggle('active', x === b));
-    saveView(); renderList();
-  });
+  syncFilterUI();
+  bindFilterPanels();
   $('sortSel').addEventListener('change', e => { ui.sort = e.target.value; saveView(); renderList(); });
   $('viewSeg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -2589,6 +2803,7 @@ function buildSyncDoc() {
   return {
     app: '客户跟进管理', version: 4, savedAt: now,
     customers: state.customers, schedules: state.schedules, templates: state.templates,
+    opts: { cats: state.cats, srcs: state.srcs, at: state.optsAt || '' },
     tombstones: { cust: Object.assign({}, t), sch: Object.assign({}, ts), tpl: Object.assign({}, tt), tplType: Object.assign({}, tty) }
   };
 }
@@ -2637,6 +2852,12 @@ function mergeSyncDoc(local, cloud) {
   ((cloud.templates && cloud.templates.items) || []).forEach(it => { imap[it.id] = it; });
   ((local.templates && local.templates.items) || []).forEach(it => { if (!imap[it.id] && !out.tombstones.tpl[it.id]) imap[it.id] = it; });
   Object.keys(imap).forEach(id => { if (!out.tombstones.tpl[id]) out.templates.items.push(imap[id]); });
+  /* 产品分类 / 来源选项：两边都有就取修改时间较新的那份，缺的一边补另一边 */
+  const lo = local.opts || null, co = cloud.opts || null;
+  if (lo || co) {
+    const pick = (lo && co) ? ((String(co.at || '') > String(lo.at || '')) ? co : lo) : (lo || co);
+    out.opts = { cats: (pick.cats || []).slice(), srcs: (pick.srcs || []).slice(), at: pick.at || '' };
+  }
   return out;
 }
 function applySyncDoc(doc) {
@@ -2644,6 +2865,10 @@ function applySyncDoc(doc) {
   state.schedules = (doc.schedules || []).filter(s => s && s.date).map(s => ({ id: s.id || uid(), date: s.date, text: s.text || '', done: !!s.done }));
   if (doc.templates && Array.isArray(doc.templates.types)) state.templates = { types: doc.templates.types.slice(), items: Array.isArray(doc.templates.items) ? doc.templates.items : [] };
   state.tombstones = doc.tombstones || { cust: {}, sch: {}, tpl: {}, tplType: {} };
+  if (doc.opts && Array.isArray(doc.opts.cats) && doc.opts.cats.length && Array.isArray(doc.opts.srcs) && doc.opts.srcs.length) {
+    state.cats = doc.opts.cats.slice(); state.srcs = doc.opts.srcs.slice(); state.optsAt = doc.opts.at || '';
+    try { localStorage.setItem(KEY_OPTS, JSON.stringify({ cats: state.cats, srcs: state.srcs, at: state.optsAt })); } catch (e) { /* 忽略 */ }
+  }
   snapshotKnown();
   try { localStorage.setItem(KEY_CUST, JSON.stringify({ customers: state.customers, schedules: state.schedules, savedAt: new Date().toISOString() })); } catch (e) { /* 忽略 */ }
   try { localStorage.setItem(KEY_TPL, JSON.stringify(state.templates)); } catch (e) { /* 忽略 */ }
@@ -2861,7 +3086,6 @@ function turnOffPwd() {
 function init() {
   loadData();
   // 同步界面偏好到控件
-  document.querySelectorAll('#filterChips .chip').forEach(x => x.classList.toggle('active', x.dataset.filter === ui.filter));
   document.querySelectorAll('#viewSeg button').forEach(x => x.classList.toggle('active', x.dataset.view === ui.view));
   document.querySelectorAll('#zoomSeg button').forEach(x => x.classList.toggle('active', x.dataset.zoom === ui.zoom));
   document.querySelectorAll('#calModeSeg button').forEach(x => x.classList.toggle('active', x.dataset.calmode === ui.calMode));
