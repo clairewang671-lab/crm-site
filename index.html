@@ -2748,9 +2748,8 @@ function savePwd() {
   if (n1.length < 4) { msg.textContent = '密码至少 4 位'; return; }
   if (n1 !== n2) { msg.textContent = '两次输入的密码不一致'; return; }
   try { localStorage.setItem(KEY_PWD, JSON.stringify({ hash: pwdHash(n1), setAt: new Date().toISOString() })); } catch (e) { toast('保存失败'); return; }
-  try { sessionStorage.setItem(KEY_UNLOCK, pwdHash(n1)); } catch (e) {}
   closeModal('mPwd');
-  toast('已开启进入密码：下次打开页面要输入密码');
+  toast('已开启进入密码：下次打开或刷新页面要输入密码');
   onLocalSave();
 }
 function turnOffPwd() {
