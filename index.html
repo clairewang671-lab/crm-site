@@ -674,7 +674,7 @@ table.tgrid tbody tr.stale td .hint{color:#c4695f}
     <div class="modal-head"><h3>转入已成交</h3><button class="x" data-close="mWon">×</button></div>
     <div class="muted" style="margin-bottom:10px">客户：<b id="wName" style="color:#0f172a"></b></div>
     <div class="form-grid">
-      <div class="field"><label>成交金额</label><input id="wAmount" inputmode="decimal" placeholder="必填，例如 2310"></div>
+      <div class="field"><label>成交金额</label><input id="wAmount" inputmode="decimal" placeholder="必填，例如 2,310"></div>
       <div class="field"><label>币种</label>
         <select id="wCurrency">
           <option value="USD">美元 $</option>
@@ -845,6 +845,33 @@ function fmtMoney(amount, cur) {
   return curSym(cur) + fmtNum(amount);
 }
 function parseAmount(v) { if (v === '' || v == null) return null; const n = Number(String(v).replace(/,/g, '').trim()); return isFinite(n) ? n : null; }
+/* 金额输入框：自动加千位分隔符（如 1234567.5 → 1,234,567.5），只做显示，保存时仍按纯数字存 */
+function groupMoneyInput(raw) {
+  let s = String(raw == null ? '' : raw).replace(/[^\d.]/g, '');
+  const dot = s.indexOf('.');
+  let intPart = dot < 0 ? s : s.slice(0, dot);
+  let dec = dot < 0 ? '' : s.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+  intPart = intPart.replace(/^0+(?=\d)/, '');
+  const g = intPart ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
+  return dot < 0 ? g : (g + '.' + dec);
+}
+function applyMoneyMask(inp) {
+  const v = inp.value;
+  const nv = groupMoneyInput(v);
+  if (nv === v) return;
+  const pos = (inp.selectionStart == null) ? v.length : inp.selectionStart;
+  const digitsBefore = v.slice(0, pos).replace(/\D/g, '').length;
+  inp.value = nv;
+  if (inp.setSelectionRange) {
+    let cnt = 0, idx = 0;
+    for (; idx < nv.length; idx++) {
+      if (/\d/.test(nv[idx])) cnt++;
+      if (cnt >= digitsBefore) { idx++; break; }
+    }
+    if (digitsBefore === 0) idx = 0;
+    try { inp.setSelectionRange(idx, idx); } catch (e) { /* 忽略 */ }
+  }
+}
 function dateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function parseDateStr(s) { // 'YYYY-MM-DD' -> 本地 0 点 Date
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
@@ -1776,7 +1803,7 @@ function renderProducts() {
         '<div class="field"><label>产品</label><input data-pf="product" value="' + esc(p.product) + '" placeholder="选填"></div>' +
         '<div class="field"><label>数量</label><input data-pf="qty" value="' + esc(p.qty) + '" placeholder="选填"></div>' +
         '<div class="field"><label>材质</label><input data-pf="material" value="' + esc(p.material) + '" placeholder="选填"></div>' +
-        '<div class="field"><label>合同金额（' + curSym(p.cur || 'USD') + '）</label><input data-pf="amount" inputmode="decimal" value="' + esc(p.amount) + '" placeholder="选填"></div>' +
+        '<div class="field"><label>合同金额（' + curSym(p.cur || 'USD') + '）</label><input data-pf="amount" inputmode="decimal" value="' + esc(p.amount === '' || p.amount == null ? '' : fmtNum(p.amount)) + '" placeholder="选填，如 12,000"></div>' +
         '<div class="field span2"><label>备注</label><input data-pf="note" value="' + esc(p.note) + '" placeholder="选填"></div>' +
         '<div class="field"><label>HS</label><input data-pf="hs" value="' + esc(p.hs) + '" placeholder="选填"></div>' +
       '</div>' +
@@ -1887,7 +1914,7 @@ function openWonModal(id) {
   wonTargetId = id;
   $('wName').textContent = c.name;
   $('wDate').value = todayStr();
-  $('wAmount').value = (c.stage === 'won' && c.wonAmount !== '' && c.wonAmount != null) ? c.wonAmount : '';
+  $('wAmount').value = (c.stage === 'won' && c.wonAmount !== '' && c.wonAmount != null) ? fmtNum(c.wonAmount) : '';
   $('wCurrency').value = c.stage === 'won' ? c.wonCurrency : curOf(c);
   openModal('mWon');
   setTimeout(() => $('wAmount').focus(), 50);
@@ -2434,6 +2461,12 @@ function bindEvents() {
     renderProducts();
   });
   $('saveCustBtn').addEventListener('click', saveCustModal);
+  // 金额输入框：边输边加千位分隔符（合同金额、成交金额）
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t || t.tagName !== 'INPUT') return;
+    if (t.id === 'wAmount' || (t.dataset && t.dataset.pf === 'amount')) applyMoneyMask(t);
+  });
   // 客户表单边填边存草稿：不小心关了窗口，下次打开还能恢复
   ['mCust'].forEach(id => {
     const box = $(id);
