@@ -98,6 +98,20 @@ main{padding:18px 20px 40px;max-width:1600px;margin:0 auto}
 .fpop-new input{flex:1;border:1px dashed #c9b98c;border-radius:13px;padding:3px 10px;font-size:12px;font-family:inherit;min-width:80px}
 .fpop-new button{border:1px solid #b8913a;background:#b8913a;color:#fff;border-radius:13px;padding:3px 10px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit}
 .fpop-tip{font-size:11px;color:#8a8f9c;margin-top:7px;line-height:1.5}
+/* 客户截图 / 图片 */
+.img-drop{border:1.5px dashed #c9b98c;border-radius:9px;background:#fbf9f3;padding:10px;cursor:pointer;outline:none}
+.img-drop:focus,.img-drop.over{border-color:#b8913a;background:#f6f0e0}
+.img-drop-tip{font-size:12px;color:#7d8794;text-align:center;padding:4px 0}
+.img-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.img-grid:empty{display:none}
+.img-th{position:relative;width:92px;height:92px;border-radius:6px;overflow:hidden;border:1px solid #ddd6c2;background:#fff}
+.img-th img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.img-th button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(29,38,64,.75);color:#fff;font-size:13px;line-height:20px;cursor:pointer;padding:0}
+.d-imgs{display:flex;flex-wrap:wrap;gap:8px}
+.d-imgs img{width:110px;height:110px;object-fit:cover;border-radius:6px;border:1px solid #ddd6c2;cursor:zoom-in}
+.img-view{position:fixed;inset:0;z-index:10000;background:rgba(10,14,28,.88);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+.img-view.open{display:flex}
+.img-view img{max-width:94vw;max-height:92vh;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .chip{border:1px solid #cbd5e1;background:#fff;border-radius:16px;padding:5px 14px;font-size:13px;cursor:pointer;color:#334155}
 .chip:hover{background:#f1f5f9}
 .chip.active{background:#2563eb;border-color:#2563eb;color:#fff}
@@ -696,6 +710,13 @@ table.tgrid tbody tr.stale td .hint{color:#c4695f}
       <div class="field span2"><label>跟进情况（最新情况）</label><textarea id="fLatest" rows="2" placeholder="选填，例如：已发报价，等客户确认数量"></textarea></div>
       <div class="field span2"><label>补充信息（客户情况）</label><textarea id="fMemo" rows="2" placeholder="选填，例如：公司规模、采购习惯、付款方式等"></textarea></div>
       <div class="field span2"><label>联系人备注</label><textarea id="fContactNote" rows="2" placeholder="选填，例如：联系人职位、生日、喜好、沟通习惯等"></textarea></div>
+      <div class="field span2"><label>截图 / 图片</label>
+        <div class="img-drop" id="imgDrop" tabindex="0">
+          <div class="img-drop-tip">点这里选择图片，或把图片拖进来，或截图后按 <b>Ctrl+V</b> 粘贴（可多张）</div>
+          <div class="img-grid" id="imgGrid"></div>
+        </div>
+        <input type="file" id="imgFile" accept="image/*" multiple style="display:none">
+      </div>
     </div>
 
     <div class="modal-foot">
@@ -808,6 +829,8 @@ table.tgrid tbody tr.stale td .hint{color:#c4695f}
     </div>
   </div>
 </div>
+
+<div id="imgView" class="img-view"><img id="imgViewImg" alt=""></div>
 
 <div id="lockScreen" class="lock-screen hidden">
   <div class="lock-card">
@@ -980,6 +1003,7 @@ function normCustomer(c) {
     latest: o.latest || '',
     memo: o.memo || '',
     contactNote: o.contactNote || '',
+    images: Array.isArray(o.images) ? o.images.filter(x => x && typeof x.data === 'string').map(x => ({ id: x.id || ('i' + Math.random().toString(36).slice(2, 9)), data: x.data, name: x.name || '' })) : [],
     products: Array.isArray(o.products) ? o.products.map(p => normProduct(p, cur)) : [],
     currency: cur,
     followMode: mode,
@@ -1958,6 +1982,10 @@ function renderDrawer() {
   h += '<div class="d-sec"><div class="d-title">跟进情况</div><div style="white-space:pre-wrap">' + esc(c.latest || '—') + '</div></div>';
   h += '<div class="d-sec"><div class="d-title">补充信息</div><div style="white-space:pre-wrap">' + esc(c.memo || '—') + '</div></div>';
   h += '<div class="d-sec"><div class="d-title">联系人备注</div><div style="white-space:pre-wrap">' + esc(c.contactNote || '—') + '</div></div>';
+  const imgs = Array.isArray(c.images) ? c.images : [];
+  h += '<div class="d-sec"><div class="d-title">截图 / 图片（' + imgs.length + ' 张）</div>' +
+    (imgs.length ? '<div class="d-imgs">' + imgs.map(im => '<img src="' + im.data + '" data-d-img="1" alt="">').join('') + '</div>'
+      : '<div class="muted">暂无图片，点「编辑」可添加截图</div>') + '</div>';
 
   // 跟进记录
   h += '<div class="d-sec"><div class="d-title">跟进记录（' + c.records.length + ' 条）</div>';
@@ -2013,6 +2041,78 @@ function readCustDraft() {
   } catch (e) { return null; }
 }
 function clearCustDraft() { try { localStorage.removeItem(KEY_CUST_DRAFT); } catch (e) {} }
+/* ================= 客户截图 / 图片 ================= */
+let imgDraft = [];
+/* 压缩：最长边 1600px、JPEG 0.82，单张一般 100~300KB，避免把浏览器存储和云同步撑爆 */
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('读取失败'));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => reject(new Error('不是有效图片'));
+      im.onload = () => {
+        const max = 1600;
+        let w = im.naturalWidth, h = im.naturalHeight;
+        const k = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * k); h = Math.round(h * k);
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(im, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', 0.82));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function addImageFiles(files) {
+  const list = Array.from(files || []).filter(f => f && /^image\//.test(f.type));
+  if (!list.length) return;
+  let n = 0;
+  for (const f of list) {
+    try {
+      const data = await compressImage(f);
+      imgDraft.push({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data, name: f.name || '截图' });
+      n++;
+    } catch (e) { toast('有一张图片读取失败：' + (f.name || '')); }
+  }
+  renderImgDraft();
+  if (n) toast('已添加 ' + n + ' 张图片，记得点「保存」');
+}
+function renderImgDraft() {
+  const g = $('imgGrid'); if (!g) return;
+  g.innerHTML = imgDraft.map((im, i) =>
+    '<div class="img-th"><img src="' + im.data + '" data-view-img="' + i + '" alt=""><button type="button" data-del-img="' + i + '" title="删除这张">×</button></div>'
+  ).join('');
+}
+function openImgView(src) { $('imgViewImg').src = src; $('imgView').classList.add('open'); }
+function bindImageInputs() {
+  const drop = $('imgDrop'), file = $('imgFile');
+  drop.addEventListener('click', e => {
+    const del = e.target.closest('[data-del-img]');
+    if (del) { e.stopPropagation(); imgDraft.splice(Number(del.dataset.delImg), 1); renderImgDraft(); return; }
+    const v = e.target.closest('[data-view-img]');
+    if (v) { e.stopPropagation(); openImgView(v.src); return; }
+    file.click();
+  });
+  file.addEventListener('change', () => { addImageFiles(file.files); file.value = ''; });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); addImageFiles(e.dataTransfer.files); });
+  /* 客户窗口打开时，任何位置 Ctrl+V 粘贴截图都收进来（粘贴文字不受影响） */
+  document.addEventListener('paste', e => {
+    if (!$('mCust').classList.contains('open')) return;
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    const fs = [];
+    for (const it of items) { if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) fs.push(f); } }
+    if (fs.length) { e.preventDefault(); addImageFiles(fs); }
+  });
+  $('imgView').addEventListener('click', () => $('imgView').classList.remove('open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('imgView').classList.remove('open'); });
+}
 function openModal(id) { $(id).classList.add('open'); }
 function closeModal(id) { $(id).classList.remove('open'); }
 
@@ -2071,6 +2171,8 @@ function openCustModal(id) {
   $('fLatest').value = c ? c.latest : '';
   $('fMemo').value = c ? c.memo : '';
   $('fContactNote').value = c ? (c.contactNote || '') : '';
+  imgDraft = c && Array.isArray(c.images) ? c.images.map(x => Object.assign({}, x)) : [];
+  renderImgDraft();
   const cur = c ? curOf(c) : 'USD';
   prodDraft = c ? prodList(c).map(p => Object.assign({}, p, { cur: p.cur || cur })) : [];
   // 新增时若用户第一句话就加了产品，默认币种跟随
@@ -2110,6 +2212,7 @@ function saveCustModal() {
     c.phone = $('fPhone').value.trim(); c.email = $('fEmail').value.trim(); c.source = $('fSource').value.trim();
     c.quoteDate = $('fQuoteDate').value; c.currency = cur; c.latest = $('fLatest').value.trim(); c.memo = $('fMemo').value.trim();
     c.contactNote = $('fContactNote').value.trim();
+    c.images = imgDraft.slice();
     c.products = products;
     c.tier = tier;
     c.followMode = FOLLOW_FIXED;
@@ -2126,6 +2229,7 @@ function saveCustModal() {
       phone: $('fPhone').value.trim(), email: $('fEmail').value.trim(), source: $('fSource').value.trim(),
       quoteDate: $('fQuoteDate').value, currency: cur, latest: $('fLatest').value.trim(), memo: $('fMemo').value.trim(),
       contactNote: $('fContactNote').value.trim(),
+      images: imgDraft.slice(),
       products, followMode: FOLLOW_FIXED, tier,
       cycle: cySel === 'm1' ? '' : cySel,
       cycleNextAt: cySel === 'm1' ? '' : nextCycleDate(today, CYCLE_DAYS[cySel]),
@@ -2665,6 +2769,7 @@ function bindEvents() {
   }));
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if ($('imgView').classList.contains('open')) return; /* 先只关放大的图片 */
     ['mWon', 'mFollow', 'mDay', 'mRemind'].forEach(id => { if ($(id).classList.contains('open')) closeModal(id); });
     if (!$('mCust').classList.contains('open') && drawerId) closeDrawer();
   });
@@ -2690,6 +2795,12 @@ function bindEvents() {
     renderProducts();
   });
   $('saveCustBtn').addEventListener('click', saveCustModal);
+  bindImageInputs();
+  // 详情里的图片：点一下放大
+  document.addEventListener('click', e => {
+    const im = e.target.closest('[data-d-img]');
+    if (im) openImgView(im.src);
+  });
   // 金额输入框：边输边加千位分隔符（合同金额、成交金额）
   document.addEventListener('input', e => {
     const t = e.target;
@@ -2781,7 +2892,17 @@ async function ghGet() {
   const j = await r.json();
   syncSha = j.sha || null;
   let doc = null;
-  try { doc = JSON.parse(b64ToUtf8(j.content || '')); } catch (e) { doc = null; }
+  let txt = '';
+  if (j.content) txt = b64ToUtf8(j.content);
+  else if ((j.size || 0) > 0) {
+    /* 文件超过 1MB 时 GitHub 不返回 content，改用原始内容方式再读一次 */
+    const h = Object.assign({}, ghHeaders(), { 'Accept': 'application/vnd.github.raw+json' });
+    const r2 = await fetch(ghUrl(), { headers: h, cache: 'no-store' });
+    if (!r2.ok) return { ok: false, status: r2.status, msg: await ghErr(r2) };
+    txt = await r2.text();
+  }
+  try { doc = JSON.parse(txt); } catch (e) { doc = null; }
+  if (!doc && (j.size || 0) > 0) return { ok: false, status: 0, msg: '云端文件读取失败（内容无法解析），为防覆盖已暂停同步' };
   return { ok: true, empty: false, sha: j.sha, doc: doc };
 }
 async function ghErr(r) {
